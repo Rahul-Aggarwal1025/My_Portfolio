@@ -34,7 +34,7 @@ function Navbar() {
       transition: "all 0.3s ease"
     }}>
       {/* Centered Navigation Links */}
-      <div style={{
+      <div className="nav-links" style={{
         display: "flex",
         alignItems: "center",
         gap: "36px"

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import avatar from "../assets/avatar.png" // Standard Vite relative asset import 1
-import avatar2 from "../assets/avatar2.png" // Standard Vite relative asset import 2
+import avatar from "../assets/avatar.webp" // Standard Vite relative asset import 1
+import avatar2 from "../assets/avatar2.webp" // Standard Vite relative asset import 2
 import qrCode from "../assets/qr_code.png"
+import resumePdf from "../assets/resume_rahul.pdf"
 import lkIcon from "../assets/lk_icon.png"
 import mailIcon from "../assets/mail_icon.png"
 
@@ -47,6 +48,10 @@ function Hero() {
     ];
 
     async function runScript() {
+      // First visit: show the finished output straight away, then start the playful loop
+      setTypedCommand("df.describe()");
+      setShowInterests(true);
+      await new Promise(r => setTimeout(r, 7000));
       while (!isCancelled) {
         setTypedCommand("");
         setTerminalError("");
@@ -120,6 +125,17 @@ function Hero() {
         pointerEvents: "none",
         zIndex: 0
       }} />
+
+      {/* Headline: who I am and what I do, readable in the first few seconds */}
+      <div className="hero-headline">
+        <div className="hero-kicker">Data science · Econometrics · Plaksha University</div>
+        <h1>I turn messy data into <span>evidence.</span></h1>
+        <p>I build datasets from scratch and test what they really show, across finance, health and machine learning. Open to data science and research internships.</p>
+        <div className="hero-cta">
+          <a href="#projects" className="hero-btn primary">See my projects <span aria-hidden="true">→</span></a>
+          <a href={resumePdf} target="_blank" rel="noopener noreferrer" className="hero-btn">Resume <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
 
       {/* Outer Responsive Row Stage surrounding the ID card with supplementary widgets */}
       <div className="hero-stage" style={{
@@ -461,7 +477,7 @@ function Hero() {
                   Rahul Aggarwal
                 </div>
 
-                {/* Enlarged Title Tagline with "Scientist" in quotes */}
+                {/* Title tagline */}
                 <div style={{
                   fontSize: "15px",
                   color: "#7f8c8d",
@@ -470,7 +486,7 @@ function Hero() {
                   letterSpacing: "0.5px",
                   fontFamily: "'Outfit', sans-serif"
                 }}>
-                  Data "Scientist"
+                  Data Science · Econometrics
                 </div>
               </div>
 
@@ -661,184 +677,6 @@ function Hero() {
         zIndex: 5
       }}>
 
-
-        {/* Card 3 — Home */}
-        <div
-          className="hero-card-coords"
-          style={{
-            flex: "1.2",
-            minWidth: "260px",
-            maxWidth: "320px",
-            background: "#ffffff",
-            borderRadius: "28px 4px 28px 4px", // Funky asymmetrical custom shape!
-            padding: "22px",
-            border: "3.5px solid #1D222E", // Bold high-contrast neo-brutalist border
-            boxShadow: "8px 8px 0px #00cec9", // Vibrant flat cyan drop shadow!
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            transition: "transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), boxShadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
-            transform: "rotate(-1.5deg)",
-            minHeight: "195px"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateY(-6px) rotate(-1.5deg)";
-            e.currentTarget.style.boxShadow = "12px 12px 0px #00cec9"; // Interactive tactile shadow expansion!
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "translateY(0) rotate(-1.5deg)";
-            e.currentTarget.style.boxShadow = "8px 8px 0px #00cec9";
-          }}
-        >
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", width: "100%" }}>
-              <div>
-                <span style={{
-                  background: "#00cec9",
-                  color: "#1D222E",
-                  fontSize: "9.5px",
-                  fontWeight: "900",
-                  padding: "4px 10px",
-                  borderRadius: "8px",
-                  border: "2px solid #1D222E", // Nested neo-brutalist coordinate badge
-                  textTransform: "uppercase",
-                  letterSpacing: "0.8px",
-                  fontFamily: "'Outfit', sans-serif"
-                }}>
-                  Coordinates
-                </span>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "14px", fontWeight: "800", color: "#1D222E", marginTop: "12px", letterSpacing: "0.1px" }}>
-                  31.1048° N &middot; 77.1734° E
-                </div>
-              </div>
-
-              {/* Spinning vector compass in small circular light block */}
-              <div style={{
-                width: "42px",
-                height: "42px",
-                borderRadius: "50%",
-                background: "#FAF6EE", // Light cream background matching page theme
-                border: "3px solid #1D222E", // Thick Neo-Brutalist outline
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "2px 2px 0px #1D222E", // Solid carbon shadow
-                flexShrink: 0
-              }}>
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{ animation: "spin-slow 15s linear infinite" }}
-                >
-                  {/* Dial Tick Marks */}
-                  <circle cx="12" cy="12" r="10" stroke="#1D222E" strokeWidth="1" strokeDasharray="2 2" opacity="0.15" />
-                  <circle cx="12" cy="12" r="8" stroke="#1D222E" strokeWidth="0.75" opacity="0.08" />
-
-                  {/* Cardinal Tick Lines */}
-                  <line x1="12" y1="2" x2="12" y2="4" stroke="#1D222E" strokeWidth="1.5" />
-                  <line x1="12" y1="20" x2="12" y2="22" stroke="#1D222E" strokeWidth="1" opacity="0.5" />
-                  <line x1="2" y1="12" x2="4" y2="12" stroke="#1D222E" strokeWidth="1" opacity="0.5" />
-                  <line x1="20" y1="12" x2="22" y2="12" stroke="#1D222E" strokeWidth="1" opacity="0.5" />
-
-                  {/* Diagonal subtle ticks */}
-                  <line x1="5" y1="5" x2="6.5" y2="6.5" stroke="#1D222E" strokeWidth="0.75" opacity="0.25" />
-                  <line x1="19" y1="5" x2="17.5" y2="6.5" stroke="#1D222E" strokeWidth="0.75" opacity="0.25" />
-                  <line x1="5" y1="19" x2="6.5" y2="17.5" stroke="#1D222E" strokeWidth="0.75" opacity="0.25" />
-                  <line x1="19" y1="19" x2="17.5" y2="17.5" stroke="#1D222E" strokeWidth="0.75" opacity="0.25" />
-
-                  {/* Tiny "N" Cardinal Label on north tick */}
-                  <path d="M11 5.5 V7.5 L13 5.5 V7.5" stroke="#1D222E" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-
-                  {/* Two-Tone Aviation-Style 3D Needle */}
-                  {/* North Needle Pointing North (Vibrant Glowing Cyan Fill) */}
-                  <path d="M12 4.5 L14.5 12 L12 10.5 Z" fill="#00cec9" stroke="#1D222E" strokeWidth="1" strokeLinejoin="round" />
-                  <path d="M12 4.5 L9.5 12 L12 10.5 Z" fill="rgba(0, 206, 201, 0.5)" stroke="#1D222E" strokeWidth="1" strokeLinejoin="round" />
-
-                  {/* South Needle Pointing South (Clean Light-Themed White/Gray Fill) */}
-                  <path d="M12 19.5 L14.5 12 L12 13.5 Z" fill="#ffffff" stroke="#1D222E" strokeWidth="1" strokeLinejoin="round" />
-                  <path d="M12 19.5 L9.5 12 L12 13.5 Z" fill="#f0f2f5" stroke="#1D222E" strokeWidth="1" strokeLinejoin="round" />
-
-                  {/* Central Pivot Bearing */}
-                  <circle cx="12" cy="12" r="1.5" fill="#00cec9" stroke="#1D222E" strokeWidth="1" />
-                </svg>
-              </div>
-            </div>
-
-            {/* Hometown Shimla & Base Mohali */}
-            <div style={{ marginTop: "18px", display: "flex", flexDirection: "column", gap: "10px" }}>
-              {/* Hometown Shimla */}
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
-                <div style={{
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "8px",
-                  background: "rgba(6, 114, 124, 0.08)",
-                  border: "2px solid #1D222E",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0
-                }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06727c" strokeWidth="2.5">
-                    <path d="M12 3L2 12h3v8h14v-8h3L12 3z" />
-                  </svg>
-                </div>
-                <div>
-                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: "13.5px", color: "#1D222E", fontWeight: "800" }}>
-                    Shimla, Himachal Pradesh
-                  </div>
-                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: "11px", color: "#7f8c8d", marginTop: "1px" }}>
-                    Hometown &middot; altitude 2,276 m
-                  </div>
-                </div>
-              </div>
-
-              {/* Current Active Work Base Mohali with radar pulse */}
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
-                {/* Pulsing indicator */}
-                <div style={{
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "8px",
-                  background: "rgba(39, 201, 63, 0.08)",
-                  border: "2px solid #1D222E",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  position: "relative",
-                  flexShrink: 0
-                }}>
-                  <span style={{
-                    position: "absolute",
-                    width: "8px",
-                    height: "8px",
-                    borderRadius: "50%",
-                    background: "#27c93f"
-                  }} />
-                  <span style={{
-                    position: "absolute",
-                    width: "16px",
-                    height: "16px",
-                    borderRadius: "50%",
-                    border: "1.5px solid #27c93f",
-                    animation: "pulse-radar 2s infinite ease-in-out"
-                  }} />
-                </div>
-                <div>
-                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: "13.5px", color: "#1D222E", fontWeight: "800" }}>
-                    Mohali, Punjab
-                  </div>
-                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: "11px", color: "#09477e", fontWeight: "700", marginTop: "1px" }}>
-                    Currently Based
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* Card 4 — Education */}
         <div

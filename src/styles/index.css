@@ -251,3 +251,27 @@ body.custom-cursor-active * {
   cursor: none !important;
 }
 
+
+/* ─── Hero headline (who / what / call to action) ─── */
+.hero-headline { position: relative; z-index: 5; max-width: 820px; text-align: center; margin: 10px auto 6px; }
+.hero-kicker { display: inline-block; font: 800 11px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #06727c;
+  background: rgba(0,206,201,.12); border: 1.5px solid rgba(6,114,124,.35); border-radius: 20px; padding: 4px 12px; }
+.hero-headline h1 { font: 900 clamp(34px, 5.6vw, 62px)/1.02 'Outfit', sans-serif; letter-spacing: -.03em; color: #1D222E; margin: 16px 0 14px; }
+.hero-headline h1 span { display: inline-block; background: #1D222E; color: #ffeaa7; padding: 0 .16em; border-radius: 6px; transform: rotate(-1.5deg); }
+.hero-headline p { font: 500 clamp(16px, 1.9vw, 19px)/1.55 'Outfit', sans-serif; color: rgba(29,34,46,.66); max-width: 640px; margin: 0 auto; }
+.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+.hero-btn { display: inline-flex; align-items: center; gap: 8px; font: 800 15px 'Outfit', sans-serif; color: #1D222E; text-decoration: none;
+  background: #fff; border: 2px solid #1D222E; border-radius: 8px; padding: 10px 20px; box-shadow: 3px 3px 0 #1D222E; transition: transform .15s, box-shadow .15s, background .2s, color .2s; }
+.hero-btn:hover { transform: translateY(-2px); box-shadow: 5px 5px 0 #1D222E; }
+.hero-btn.primary { background: #fdcb6e; }
+.hero-btn.primary:hover { background: #1D222E; color: #FAF6EE; }
+
+/* ─── Navbar fits on phones ─── */
+@media (max-width: 560px) {
+  .nav-links { gap: 14px !important; }
+  .nav-links a { font-size: 13.5px !important; }
+  .nav-links a:last-child { padding: 4px 11px !important; }
+}
+
+/* ─── Fewer floating gimmicks ─── */
+[data-doodle="vibe"], [data-doodle="coffee"] { display: none !important; }

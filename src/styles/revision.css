@@ -1,0 +1,28 @@
+/* ─── Analyst revisions page: builds on sentiment.css (cs- classes) ─── */
+.cs.rv { --gold: #fab1a0; --gold-l: #FFE8E0; }
+.rv .cs-h1 span { background: #fab1a0; }
+.rv .cs-flip-tabs button.on { box-shadow: 2px 2px 0 #fab1a0; }
+
+/* 500-slot universe grid */
+.rv-slots { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; }
+.rv-slot { aspect-ratio: 1; border-radius: 3px; border: 1.2px solid rgba(29,34,46,.35); background: transparent;
+  transition: background .45s ease, border-color .45s ease, transform .45s ease; }
+.rv-slot.ok { background: #1D222E; border-color: #1D222E; }
+.rv-slot.fix { background: #fab1a0; border-color: #1D222E; transform: scale(1.08); }
+.rv-slot.gone { background: repeating-linear-gradient(135deg, rgba(29,34,46,.12) 0 2px, transparent 2px 4px); }
+
+.rv-ledger { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px dashed var(--line); }
+.rv-ledger:first-of-type { border-top: 0; }
+.rv-ledger b { font: 900 20px var(--sans); letter-spacing: -.02em; }
+.rv-ledger span { font: 600 13px/1.45 var(--sans); color: var(--ink2); }
+
+/* chart readout row */
+.rv-read { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; font: 700 13px var(--sans); }
+.rv-read i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #1D222E; margin-right: 6px; vertical-align: -1px; }
+.rv-read .d { font: 800 13px var(--mono); background: var(--ink); color: var(--cream); padding: 3px 8px; border-radius: 5px; }
+.rv-read .sp { margin-left: auto; background: var(--gold-l); border: 1.5px solid var(--ink); border-radius: 6px; padding: 3px 9px; }
+
+@media (max-width: 560px) {
+  .rv-slots { gap: 2px; }
+  .rv-read .sp { margin-left: 0; }
+}

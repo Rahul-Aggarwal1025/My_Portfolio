@@ -6,52 +6,53 @@ import { useState, useEffect } from "react";
 
 /* ── Panel 1 data: syntax-highlighted code lines ───────────────────── */
 const codeLines = [
-  { n: "01", tokens: [{ t: "import", c: "#ff7675" }, { t: " numpy as", c: "#b2bec3" }, { t: " np", c: "#55efc4" }] },
-  { n: "02", tokens: [{ t: "import", c: "#ff7675" }, { t: " pandas as", c: "#b2bec3" }, { t: " pd", c: "#55efc4" }] },
-  { n: "03", tokens: [{ t: "import", c: "#ff7675" }, { t: " sqlite3", c: "#55efc4" }] },
+  { n: "01", tokens: [{ t: "import", c: "#ff7675" }, { t: " pandas as", c: "#b2bec3" }, { t: " pd", c: "#55efc4" }] },
+  { n: "02", tokens: [{ t: "import", c: "#ff7675" }, { t: " statsmodels.api as", c: "#b2bec3" }, { t: " sm", c: "#55efc4" }] },
+  { n: "03", tokens: [{ t: "import", c: "#ff7675" }, { t: " sklearn", c: "#55efc4" }] },
   { n: "04", tokens: [] },
-  { n: "05", tokens: [{ t: "from", c: "#ff7675" }, { t: " sklearn.ensemble ", c: "#b2bec3" }, { t: "import", c: "#ff7675" }, { t: " RandomForestClassifier", c: "#55efc4" }] },
+  { n: "05", tokens: [{ t: "from", c: "#ff7675" }, { t: " sklearn.ensemble ", c: "#b2bec3" }, { t: "import", c: "#ff7675" }, { t: " RandomForestRegressor", c: "#55efc4" }] },
   { n: "06", tokens: [] },
   { n: "07", tokens: [{ t: "# skills and expertise", c: "#5E9C6E" }] },
   {
     n: "08", tokens: [
       { t: "stack", c: "#74b9ff" }, { t: " = [", c: "#b2bec3" },
       { t: '"Python"', c: "#ffeaa7" }, { t: ", ", c: "#b2bec3" },
-      { t: '"SQL"', c: "#ffeaa7" }, { t: "]", c: "#b2bec3" },
+      { t: '"SQL"', c: "#ffeaa7" }, { t: ", ", c: "#b2bec3" },
+      { t: '"Stata"', c: "#ffeaa7" }, { t: "]", c: "#b2bec3" },
     ]
   },
   { n: "09", tokens: [] },
-  { n: "10", tokens: [{ t: "def", c: "#ff7675" }, { t: " analyze_data(df):", c: "#74b9ff" }] },
-  { n: "11", tokens: [{ t: "    # query DB", c: "#5E9C6E" }] },
+  { n: "10", tokens: [{ t: "def", c: "#ff7675" }, { t: " analyze_data(conn):", c: "#74b9ff" }] },
+  { n: "11", tokens: [{ t: "    # query PostgreSQL", c: "#5E9C6E" }] },
   { n: "12", tokens: [{ t: '    q = ', c: "#b2bec3" }, { t: '"SELECT * FROM portfolio"', c: "#ffeaa7" }] },
-  { n: "13", tokens: [{ t: "    return", c: "#ff7675" }, { t: " pd.read_sql(q, sqlite3.connect())", c: "#b2bec3" }] },
+  { n: "13", tokens: [{ t: "    return", c: "#ff7675" }, { t: " pd.read_sql(q, conn)", c: "#b2bec3" }] },
 ];
 
 /* ── Panel 2 data: simple skills directory categorized ─────────────── */
 const skillCategories = [
   {
-    category: "Languages & Databases",
-    skills: ["Python", "SQL", "sqlite3"]
+    category: "Programming",
+    skills: ["Python", "SQL", "C/C++"]
   },
   {
-    category: "Data Wrangling & Prep",
-    skills: ["Pandas", "Numpy", "Feature Selection"]
+    category: "Data & Econometrics",
+    skills: ["pandas", "statsmodels", "Stata", "Panel regression", "Event studies", "Refinitiv Eikon"]
   },
   {
-    category: "Modeling & Machine Learning",
-    skills: ["Scikit-Learn", "RandomForest", "XGBoost"]
+    category: "Machine Learning",
+    skills: ["PyTorch", "scikit-learn", "LightGBM", "LSTM / GRU"]
   },
   {
-    category: "Visuals & Deployment",
-    skills: ["Streamlit", "REST APIs", "Data Viz"]
+    category: "Data Engineering & Tools",
+    skills: ["PostgreSQL", "Web scraping", "SLURM / HPC", "Git", "Power BI", "Streamlit"]
   }
 ];
 
 /* ── Panel 3 data: proven soft skills ──────────────────────────────── */
 const humanSkills = [
-  { icon: "🗣️", skill: "Communication", evidence: "Published in Morung Express", chip: "Media · Press" },
-  { icon: "🔬", skill: "Research", evidence: "15-page DEI report, multi-source", chip: "Academic · Policy" },
-  { icon: "⚡", skill: "Problem Solving", evidence: "#1 FinTech, 24 hr hackathon", chip: "Competitive · FinTech" },
+  { icon: "🗣️", skill: "Communication", evidence: "Published in The Morung Express", chip: "Media · Press" },
+  { icon: "🔬", skill: "Research", evidence: "15–20 page DEI report, multi-source", chip: "Academic · Policy" },
+  { icon: "⚡", skill: "Problem Solving", evidence: "#1 FinTech, 24-hr hackathon", chip: "Competitive · FinTech" },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════ */

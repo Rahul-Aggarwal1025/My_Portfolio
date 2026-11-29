@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { ProjectCardFigure } from "./ProjectEvidence";
+import "../styles/project-evidence.css";
 
 /* ─── Cozy, Hand-Drawn Notebook Collage Palette ──────────────────────
    Backdrop:    #FAF6EE  (warm cream)
@@ -11,96 +13,88 @@ import { useState, useEffect, useRef } from "react";
 const projects = [
   {
     id: 1,
-    tag: "NLP / Analytics",
-    title: "Work Culture Index (WCI)",
-    sub: "NLP & Analytics Project",
-    desc: "NLP pipeline evaluating workplace culture. Processes 6,600+ reviews via RoBERTa and VADER to build a standardized index.",
-    chips: ["Python", "RoBERTa", "VADER", "PCA", "Streamlit"],
-    emoji: "📊",
+    tag: "Empirical Finance",
+    title: "Employee Sentiment & Stock Returns",
+    sub: "Empirical Finance Research",
+    desc: "895,893 employee reviews across 181 firms. Lower work-life-balance ratings are associated with higher next-quarter excess returns.",
+    chips: ["Python", "statsmodels", "Refinitiv", "Nifty 500"],
+    evidence: { label: "Largest WLB-fall vs rise quintile spread", value: "+2.16% / quarter", note: "Newey–West t = 3.14" },
+    emoji: "📈",
     color: "#fdcb6e", // warm gold
-    tabLabel: "WCI.SPEC",
+    tabLabel: "ALPHA.FIN",
+  },
+  {
+    id: 4,
+    tag: "Deep Learning / LLMs",
+    title: "Early Exit for Looped Language Models",
+    sub: "PyTorch · HPC research project",
+    desc: "A 76M-parameter network that rebuilds the memory a 1.4B looped LLM skips when tokens stop early. Beats the standard fix 131 wins to 21.",
+    chips: ["PyTorch", "LLMs", "SLURM / HPC", "KV cache"],
+    emoji: "🧠",
+    color: "#a29bfe", // soft lavender
+    tabLabel: "LOOP.LM",
+  },
+  {
+    id: 5,
+    tag: "Econometrics",
+    title: "Gender Gap in Healthcare Spending",
+    sub: "Applied Econometrics Research",
+    desc: "50,217 people across 29 states. Women spend 4.8–7.1% less on care, and up to 48% of the gap has no observable explanation.",
+    chips: ["Python", "Oaxaca–Blinder", "Hurdle model"],
+    emoji: "⚖️",
+    color: "#55efc4", // mint
+    tabLabel: "GENDER.EQ",
   },
   {
     id: 2,
+    tag: "Wearables / DL",
+    title: "Non-Invasive Glucose Monitoring",
+    sub: "Wearables & Deep Learning Research",
+    desc: "142 participants and 377,223 aligned readings. CGM-assisted results are promising; heart-rate-only transfer remains near baseline.",
+    chips: ["Python", "GRU(32)", "AI-READI", "BIG IDEAs"],
+    evidence: { label: "Heart-rate-only transfer vs mean baseline", value: "20.94 vs 20.30 mg/dL", note: "RMSE · 16 people · cross-device test" },
+    emoji: "🩺",
+    color: "#ff7675", // warm coral
+    tabLabel: "GLUCO.DL",
+  },
+  {
+    id: 3,
     tag: "ML / Data Eng",
-    title: "Solar Irradiance Prediction",
+    title: "Solar Irradiance Forecasting",
     sub: "ML & Data Engineering Project",
-    desc: "Scalable machine learning pipeline forecasting solar energy across India. Merges weather and pollution datasets via geospatial mapping.",
-    chips: ["Python", "xarray", "Pandas", "ERA5 weather", "ML"],
+    desc: "An hourly pipeline joining CPCB air-quality stations, ERA5 weather and sun geometry across India. The LSTM reached R² 0.87 and MAE 39.2 W/m² on 2025.",
+    chips: ["Python", "LSTM", "ERA5", "CPCB", "Playwright"],
     emoji: "☀️",
     color: "#00cec9", // warm cyan
     tabLabel: "SOLAR.SYS",
   },
   {
-    id: 3,
-    tag: "NLP / Analytics",
-    title: "Pharma Perception Tool",
-    sub: "NLP & Analytics Project",
-    desc: "Data platform mapping patient sentiment. Benchmarks unstructured reviews across AskAPatient, WebMD, and PubMed.",
-    chips: ["NLP", "Sentiment Analysis", "Python", "React", "Drugs.com"],
-    emoji: "💊",
-    color: "#ff7675", // warm coral
-    tabLabel: "PHARMA.LOG",
+    id: 6,
+    tag: "Corporate Finance",
+    title: "Analyst Revisions vs Earnings Surprises",
+    sub: "Empirical Corporate Finance",
+    desc: "Built an 8-year Nifty 500 panel from LSEG. Earnings surprises move prices; analyst revisions add nothing, and prices move before analysts revise.",
+    chips: ["Python", "statsmodels", "LSEG", "Event study"],
+    emoji: "🏦",
+    color: "#fab1a0", // peach
+    tabLabel: "REV.SURP",
   },
+
 ];
 
+/* Paper tilt per card position, so each page of the carousel looks hand-placed */
+const PAPER_TILT = ["-1.5deg", "1.2deg", "-0.8deg"];
+
 /* ─── Cozy Spec Folder Card Component ────────────────────────────── */
-function ProjectCard({ project, onClick }) {
+function ProjectCard({ project, index, onClick }) {
   const [hovered, setHovered] = useState(false);
 
   // Render hand-drawn micro-animated diagrams (cozy telemetry themed to each project!)
   const renderCozyTelemetry = () => {
-    if (project.id === 1) {
-      return (
-        <svg width="100%" height="60" viewBox="0 0 200 60" style={{ display: "block" }}>
-          {/* Cozy Dial Arc */}
-          <path d="M 35 48 A 30 30 0 0 1 95 48" fill="none" stroke="#1D222E" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="3 3" />
-
-          {/* Emojis along the sentiment arc */}
-          <text x="25" y="48" fontFamily="'Outfit', sans-serif" fontSize="10" textAnchor="middle">🙁</text>
-          <text x="65" y="16" fontFamily="'Outfit', sans-serif" fontSize="10" textAnchor="middle">😐</text>
-          <text x="105" y="48" fontFamily="'Outfit', sans-serif" fontSize="10" textAnchor="middle">🙂</text>
-
-          {/* Needle with dynamic swinging animation */}
-          <g transform="translate(65, 48)">
-            <line x1="0" y1="0" x2="0" y2="-26" stroke="#1D222E" strokeWidth="2.5" strokeLinecap="round">
-              <animateTransform
-                attributeName="transform"
-                type="rotate"
-                values="-60; 45; -15; 60; -60"
-                keyTimes="0; 0.25; 0.5; 0.75; 1"
-                dur="5s"
-                repeatCount="indefinite"
-              />
-            </line>
-            <circle cx="0" cy="0" r="3.5" fill="#fdcb6e" stroke="#1D222E" strokeWidth="1.5" />
-          </g>
-
-          {/* Live Sentiment analysis bars */}
-          <rect x="130" y="42" width="10" height="6" fill="none" stroke="#1D222E" strokeWidth="1.2" />
-          <rect x="145" y="32" width="10" height="16" fill="none" stroke="#1D222E" strokeWidth="1.2" />
-          <rect x="160" y="22" width="10" height="26" fill="none" stroke="#1D222E" strokeWidth="1.2" />
-
-          <rect x="132" y="44" width="6" height="2" fill="#fdcb6e">
-            <animate attributeName="height" values="2;4;1;3;2" dur="3s" repeatCount="indefinite" />
-          </rect>
-          <rect x="147" y="34" width="6" height="12" fill="#fdcb6e">
-            <animate attributeName="height" values="12;6;14;8;12" dur="3.5s" repeatCount="indefinite" />
-          </rect>
-          <rect x="162" y="24" width="6" height="22" fill="#fdcb6e">
-            <animate attributeName="height" values="22;15;24;18;22" dur="4s" repeatCount="indefinite" />
-          </rect>
-
-          <text x="130" y="14" fontFamily="'JetBrains Mono', monospace" fontSize="6.5" fontWeight="900" fill="#1D222E">
-            SENTIMENT: +0.72
-          </text>
-          <text x="130" y="55" fontFamily="'JetBrains Mono', monospace" fontSize="5.5" fontWeight="700" fill="rgba(29,34,46,0.5)">
-            VIBE.FLOWING...
-          </text>
-        </svg>
-      );
+    if (project.id !== 3) {
+      return <ProjectCardFigure projectId={project.id} accentColor={project.color} />;
     }
-    if (project.id === 2) {
+    if (project.id === 3) {
       return (
         <svg width="100%" height="60" viewBox="0 0 200 60" style={{ display: "block" }}>
           {/* Rotating Cozy Sun on the left */}
@@ -135,48 +129,11 @@ function ProjectCard({ project, onClick }) {
           </circle>
 
           {/* Real-time Telemetry readouts */}
-          <text x="75" y="11" fontFamily="'JetBrains Mono', monospace" fontSize="6.5" fontWeight="900" fill="#1D222E">
-            RAD: 682 W/m²
+          <text x="72" y="12" fontFamily="'JetBrains Mono', monospace" fontSize="6.3" fontWeight="900" fill="#1D222E">
+            R²: 0.87 · MAE: 39.2 W/m²
           </text>
-          <text x="75" y="55" fontFamily="'JetBrains Mono', monospace" fontSize="5.5" fontWeight="700" fill="rgba(29,34,46,0.5)">
-            FORECAST: SOLAR.MODEL_2
-          </text>
-        </svg>
-      );
-    }
-    if (project.id === 3) {
-      return (
-        <svg width="100%" height="60" viewBox="0 0 200 60" style={{ display: "block" }}>
-          {/* Cozy sketchy Capsule Pill on the left */}
-          <g transform="translate(35, 30) rotate(-35)">
-            <rect x="-14" y="-7" width="28" height="14" rx="7" fill="none" stroke="#1D222E" strokeWidth="1.8" />
-            <path d="M -7 -6.1 L 0 -6.1 L 0 6.1 L -7 6.1 A 6 6 0 0 1 -7 -6.1" fill="#ff7675" stroke="#1D222E" strokeWidth="0.8" />
-            <line x1="-10" y1="-3" x2="-4" y2="-3" stroke="#FAF6EE" strokeWidth="1" strokeLinecap="round" />
-          </g>
-
-          {/* Gap Comparison Chart: Patient vs Clinical */}
-          <rect x="85" y="15" width="14" height="32" rx="2" fill="none" stroke="#1D222E" strokeWidth="1.2" />
-          <rect x="87" y="17" width="10" height="28" rx="1" fill="rgba(29,34,46,0.15)" />
-          <text x="92" y="54" fontFamily="'JetBrains Mono', monospace" fontSize="5.5" fontWeight="900" fill="#1D222E" textAnchor="middle">CLINIC</text>
-
-          <rect x="115" y="15" width="14" height="32" rx="2" fill="none" stroke="#1D222E" strokeWidth="1.2" />
-          <rect x="117" y="27" width="10" height="18" rx="1" fill="#ff7675">
-            <animate attributeName="y" values="27;19;31;25;27" dur="3.5s" repeatCount="indefinite" />
-            <animate attributeName="height" values="18;26;14;20;18" dur="3.5s" repeatCount="indefinite" />
-          </rect>
-          <text x="122" y="54" fontFamily="'JetBrains Mono', monospace" fontSize="5.5" fontWeight="900" fill="#1D222E" textAnchor="middle">PATIENT</text>
-
-          {/* Discrepancy indicator bracket */}
-          <path d="M 103 17 L 111 17 M 103 27 L 111 27 M 107 17 L 107 27" stroke="#1D222E" strokeWidth="1" fill="none">
-            <animate attributeName="d" values="M 103 17 L 111 17 M 103 27 L 111 27 M 107 17 L 107 27; M 103 17 L 111 17 M 103 19 L 111 19 M 107 17 L 107 19; M 103 17 L 111 17 M 103 31 L 111 31 M 107 17 L 107 31; M 103 17 L 111 17 M 103 25 L 111 25 M 107 17 L 107 25; M 103 17 L 111 17 M 103 27 L 111 27 M 107 17 L 107 27" dur="3.5s" repeatCount="indefinite" />
-          </path>
-
-          {/* Telemetry data info */}
-          <text x="142" y="22" fontFamily="'JetBrains Mono', monospace" fontSize="6.5" fontWeight="900" fill="#1D222E">
-            GAP DETECTED
-          </text>
-          <text x="142" y="32" fontFamily="'JetBrains Mono', monospace" fontSize="6" fontWeight="700" fill="#ff7675">
-            DISCORD: 32%
+          <text x="72" y="55" fontFamily="'JetBrains Mono', monospace" fontSize="5.5" fontWeight="700" fill="rgba(29,34,46,0.5)">
+            LSTM · CPCB + ERA5 + SUN
           </text>
         </svg>
       );
@@ -184,17 +141,24 @@ function ProjectCard({ project, onClick }) {
     return null;
   };
 
-  const defaultRot = project.id === 1 ? "-1.5deg" : project.id === 2 ? "1.2deg" : "-0.8deg";
+  const defaultRot = PAPER_TILT[index % PAPER_TILT.length];
 
   return (
     <div
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open project: ${project.title}`}
+      className={`project-clipboard ${hovered ? "is-hovered" : ""}`}
       style={{
         position: "relative",
         width: "290px",
-        height: "365px",
+        height: "375px",
         background: "#CBA375", // Masonite wooden clipboard tan texture
         backgroundImage: "radial-gradient(circle at 50% 50%, #D4AE85 0%, #B89265 100%)", // High-fidelity wood grain gradient!
         border: "2.2px solid #1D222E",
@@ -210,6 +174,19 @@ function ProjectCard({ project, onClick }) {
         padding: "0px", // Padded by absolute paper positioning
       }}
     >
+      {/* The one "open" cue per clipboard: a button on the clipboard's bottom edge (never clipped by the paper) */}
+      <span
+        className="clipboard-open"
+        aria-hidden="true"
+        style={{
+          background: hovered ? "#1D222E" : project.color,
+          color: hovered ? "#FAF6EE" : "#1D222E",
+        }}
+      >
+        {project.cta || "Open project"}
+        <span className="clipboard-open__arrow">{"→"}</span>
+      </span>
+
       {/* 1. Metal Spring Clip (Steel Hardware) absolute at top center */}
       <div
         style={{
@@ -337,10 +314,10 @@ function ProjectCard({ project, onClick }) {
           </p>
         </div>
 
-        {/* Technical Live Telemetry visual section */}
+        {/* Project-specific evidence graphic */}
         <div
           style={{
-            margin: "8px 0",
+            margin: "8px 0 6px",
             background: "rgba(29, 34, 46, 0.02)",
             border: "1px dashed rgba(29, 34, 46, 0.12)",
             borderRadius: "6px",
@@ -375,23 +352,7 @@ function ProjectCard({ project, onClick }) {
           </div>
 
           {/* Action indicator line */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: "9.5px",
-              fontWeight: "800",
-              color: hovered ? "#1D222E" : "rgba(29, 34, 46, 0.4)",
-              transition: "color 0.3s ease",
-              paddingTop: "5px",
-              borderTop: "1px dashed rgba(29, 34, 46, 0.12)",
-            }}
-          >
-            <span>{"TELEMETRY SPEC EXPAND"}</span>
-            <span style={{ fontSize: "11px", transform: hovered ? "translateX(3px)" : "none", transition: "transform 0.3s ease" }}>{"→"}</span>
-          </div>
+
         </div>
       </div>
     </div>
@@ -403,10 +364,46 @@ function Projects({ onProjectOpen }) {
   const canvasRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
 
+  // ── Carousel: the first page holds the original 3 clipboards; the arrows reveal the rest ──
+  const [perPage, setPerPage] = useState(3);
+  const [page, setPage] = useState(0);
+  const touchX = useRef(null);
+  const pages = [];
+  for (let i = 0; i < projects.length; i += perPage) pages.push(projects.slice(i, i + perPage));
+  const pageCount = pages.length;
+  const current = Math.min(page, pageCount - 1);
+  const goTo = (p) => setPage(((p % pageCount) + pageCount) % pageCount);
+  const next = () => goTo(current + 1);
+  const prev = () => goTo(current - 1);
+
+  const onTouchStart = (e) => { touchX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
+  };
+  // Keep the first visible project on screen when the number of cards per page changes
+  const prevPerPage = useRef(perPage);
+  useEffect(() => {
+    const old = prevPerPage.current;
+    if (old !== perPage) {
+      setPage((p) => Math.floor((p * old) / perPage));
+      prevPerPage.current = perPage;
+    }
+  }, [perPage]);
+
+  const onCarouselKey = (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+  };
+
   // Responsive boundary checks
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 900);
+      const w = window.innerWidth;
+      setIsMobile(w <= 900);
+      setPerPage(w >= 1100 ? 3 : w >= 760 ? 2 : 1);
     };
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -682,29 +679,68 @@ function Projects({ onProjectOpen }) {
             margin: "24px auto 0",
           }}
         >
-          Computational artifacts developed across machine learning, natural language processing, and data engineering.
+          Computational artifacts developed across empirical finance, econometrics, deep learning, and data engineering.
         </p>
       </div>
 
-      {/* COZY SPEC FOLDER BENTO ARRAY */}
+      {/* COZY SPEC FOLDER CAROUSEL */}
       <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          width: "100%",
-          maxWidth: "1040px",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "40px",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "0 8px",
-          boxSizing: "border-box",
-        }}
+        className="projects-carousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Projects"
+        onKeyDown={onCarouselKey}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
       >
-        {projects.map((p) => (
-          <ProjectCard key={p.id} project={p} onClick={() => onProjectOpen(p.id)} />
+        <button type="button" className="projects-arrow projects-arrow--prev" onClick={prev} aria-label="Previous projects">
+          <span aria-hidden="true">←</span>
+        </button>
+
+        <div className="projects-viewport">
+          <div className="projects-track" style={{ transform: `translateX(-${current * 100}%)` }}>
+            {pages.map((group, gi) => (
+              <div
+                key={gi}
+                className="projects-page"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`Projects ${gi * perPage + 1}–${gi * perPage + group.length} of ${projects.length}`}
+                aria-hidden={gi !== current}
+                inert={gi !== current}
+              >
+                {group.map((p, i) => (
+                  <ProjectCard key={p.id} project={p} index={i} onClick={() => onProjectOpen(p.id)} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button type="button" className="projects-arrow projects-arrow--next" onClick={next} aria-label="Next projects">
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      {/* Page dots + counter */}
+      <div className="projects-dots">
+        <button type="button" className="projects-arrow projects-arrow--inline" onClick={prev} aria-label="Previous projects">
+          <span aria-hidden="true">←</span>
+        </button>
+        {pages.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`projects-dot ${i === current ? "is-active" : ""}`}
+            onClick={() => goTo(i)}
+            aria-label={`Show project page ${i + 1} of ${pageCount}`}
+            aria-current={i === current}
+          />
         ))}
+        <span className="projects-count">{String(current + 1).padStart(2, "0")} / {String(pageCount).padStart(2, "0")}</span>
+        <button type="button" className="projects-arrow projects-arrow--inline" onClick={next} aria-label="Next projects">
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
     </section>
   );

@@ -1,0 +1,21 @@
+.ct-section { background: #FAF6EE; padding: 40px 24px 110px; display: flex; justify-content: center; }
+.ct-card { position: relative; width: min(100%, 980px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center;
+  background: #fffdf0; border: 2.5px solid #1D222E; border-radius: 18px; padding: 38px 40px; box-shadow: 8px 8px 0 #fdcb6e, 8px 8px 0 2.5px #1D222E; }
+.ct-tape { position: absolute; top: -12px; left: 46px; width: 80px; height: 20px; background: #00cec9; opacity: .6; border: 1px solid rgba(29,34,46,.12); transform: rotate(-4deg); }
+.ct-kicker { font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .12em; color: rgba(29,34,46,.5); }
+.ct-text h2 { margin: 6px 0 10px; font: 900 clamp(38px, 5vw, 56px)/1 'Outfit', sans-serif; letter-spacing: -.03em; color: #1D222E; }
+.ct-text h2 span { display: inline-block; background: #1D222E; color: #ffeaa7; padding: 0 .14em; border-radius: 6px; transform: rotate(-1.5deg); }
+.ct-text p { margin: 0; font: 500 17px/1.55 'Outfit', sans-serif; color: rgba(29,34,46,.7); max-width: 40ch; }
+.ct-actions { display: flex; flex-direction: column; gap: 10px; }
+.ct-btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; font: 800 15px 'Outfit', sans-serif; color: #1D222E; text-decoration: none;
+  background: #fff; border: 2px solid #1D222E; border-radius: 8px; padding: 10px 16px; box-shadow: 3px 3px 0 #1D222E; transition: transform .15s, box-shadow .15s, background .2s, color .2s; }
+.ct-btn:hover { transform: translateY(-2px); box-shadow: 5px 5px 0 #1D222E; }
+.ct-btn.primary { background: #fdcb6e; font-size: 17px; padding: 13px 18px; }
+.ct-btn.primary:hover { background: #1D222E; color: #FAF6EE; }
+.ct-copy { font: 700 13px 'JetBrains Mono', monospace; color: rgba(29,34,46,.65); background: transparent; border: 1.5px dashed rgba(29,34,46,.35); border-radius: 8px; padding: 8px; cursor: pointer; }
+.ct-copy:hover { color: #1D222E; border-color: #1D222E; }
+.ct-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ct-row .ct-btn { font-size: 13.5px; padding: 8px 6px; }
+@media (max-width: 760px) {
+  .ct-card { grid-template-columns: 1fr; padding: 28px 22px; gap: 20px; }
+}

@@ -94,13 +94,13 @@ function CreativeBridge() {
 
   /* Staggered Title Text */
   const statementLines = [
-    { text: "I build robust data pipelines...", weight: "400", size: "clamp(20px, 2.8vw, 30px)" },
-    { text: "...but my design streams are pure chaos.", weight: "900", size: "clamp(26px, 4.2vw, 38px)" },
+    { text: "I find the signal in messy data...", weight: "400", size: "clamp(20px, 2.8vw, 30px)" },
+    { text: "...and I design how people see it.", weight: "900", size: "clamp(26px, 4.2vw, 38px)" },
   ];
 
   /* Reduced Copy: one short, high-contrast paragraph */
   const paragraphText = [
-    "Optimizing database pipelines is my day job. Off-call, I trade rigid constraints for the pure flow of vector design and video timelines as my personal creative playground."
+    "Design is my other half: Best Design at the Thapar Designathon for a Figma streaming-app prototype, brand kits and campaigns for campus clubs, and video editing as my creative playground. It is why my charts are built to be read."
   ];
 
   /* Calculate specific control point coordinates dynamically based on time and cursor deflection */
@@ -372,7 +372,7 @@ function CreativeBridge() {
                 "database tables perfectly normalized": "#fdcb6e",
                 "data streams": "#6c5ce7",
                 "YAML configuration file": "#e17055",
-                "vector design": "#00cec9",
+                "Best Design": "#00cec9",
                 "creative playground.": "#55efc4",
               };
 

@@ -1,0 +1,79 @@
+/* ─── Gender gap page: builds on sentiment.css (cs- classes) ─── */
+.cs.gg { --gold: #55efc4; --gold-l: #DDFBF2; }
+.gg .cs-h1 span { background: #55efc4; }
+.gg .cs-flip-tabs button.on { box-shadow: 2px 2px 0 #55efc4; }
+.gg .cs-stat { box-shadow: 3px 3px 0 #55efc4; }
+
+/* hero gates */
+.gg-gate { display: grid; grid-template-columns: 112px 1fr 96px; gap: 12px; align-items: center; margin: 14px 0; }
+.gg-gate-l b { display: block; font: 900 15px var(--sans); }
+.gg-gate-l span { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); }
+.gg-gate-bar { position: relative; height: 30px; border: 2px solid var(--ink); border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(29,34,46,.04) 0 1px, transparent 1px 12.5%); overflow: hidden; }
+.gg-gate-bar .mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--ink); z-index: 2; }
+.gg-gate-bar i { position: absolute; top: 4px; bottom: 4px; border: 1.5px solid var(--ink); border-radius: 4px; }
+.gg-gate-v b { display: block; font: 900 22px/1 var(--sans); letter-spacing: -.02em; }
+.gg-gate-v span { font: 700 10px var(--mono); color: var(--ink3); }
+
+/* zero-spend bar */
+.gg-zero { position: relative; display: flex; height: 40px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: #DDFBF2; }
+.gg-zero i { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--cream); font: 800 12px var(--mono); font-style: normal; flex: none; }
+.gg-zero .pos { flex: 1; display: flex; align-items: center; justify-content: center; font: 800 12px var(--sans); white-space: nowrap; overflow: hidden; }
+
+/* Oaxaca bar */
+.gg-ob { display: flex; height: 74px; border: 2.5px solid var(--ink); border-radius: 12px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); margin-top: 18px; background: var(--paper); }
+.gg-ob > div { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; white-space: nowrap; overflow: hidden; }
+.gg-ob b { font: 900 26px/1 var(--sans); letter-spacing: -.02em; }
+.gg-ob span { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .07em; margin-top: 4px; }
+.gg-ob .ex { background: #E8E3D8; }
+.gg-ob .un { background: #55efc4; border-left: 2.5px solid var(--ink); }
+
+/* receipts */
+.gg-receipts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 860px; margin: 0 auto; }
+.gg-rec { position: relative; background: #FFFEFA; border: 2px solid var(--ink); border-radius: 4px; padding: 20px 22px 26px; font-family: var(--mono); cursor: pointer;
+  box-shadow: 4px 4px 0 rgba(29,34,46,.12); transform: rotate(-1deg); transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s; opacity: .7;
+  -webkit-mask: radial-gradient(circle 7px at 50% calc(100% + 1px), transparent 98%, #000) 0 0 / 22px 100% repeat-x; mask: radial-gradient(circle 7px at 50% calc(100% + 1px), transparent 98%, #000) 0 0 / 22px 100% repeat-x; }
+.gg-rec:nth-child(2) { transform: rotate(1.2deg); }
+.gg-rec.on { transform: rotate(0) translateY(-6px); box-shadow: 6px 8px 0 #55efc4; opacity: 1; }
+.gg-rec .top { text-align: center; border-bottom: 2px dashed rgba(29,34,46,.3); padding-bottom: 10px; margin-bottom: 12px; }
+.gg-rec .top b { display: block; font: 900 18px var(--sans); letter-spacing: .06em; }
+.gg-rec .top span { font: 600 10px var(--mono); color: var(--ink3); }
+.gg-rec .line { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; font: 600 14px var(--mono); }
+.gg-rec .line .dots { flex: 1; border-bottom: 2px dotted rgba(29,34,46,.3); }
+.gg-rec .line b { font: 800 15px var(--mono); }
+.gg-rec .line.tot { border-top: 2px dashed rgba(29,34,46,.3); padding-top: 10px; margin-top: 12px; }
+.gg-rec .line.tot b { font: 900 22px var(--sans); }
+.gg-rec .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 600 10.5px var(--mono); color: var(--ink3); margin-top: 8px; }
+.gg-rec .stamp { position: absolute; right: 16px; top: 54px; font: 900 15px var(--sans); letter-spacing: .1em; padding: 3px 10px; border: 3px solid; border-radius: 6px; transform: rotate(-12deg); opacity: .85; }
+.gg-rec .stamp.bad { color: #E5574F; border-color: #E5574F; }
+.gg-rec .stamp.ok { color: #0b8f6f; border-color: #0b8f6f; }
+
+/* scheme bars */
+.gg-scheme { display: grid; grid-template-columns: 140px 1fr 130px 90px; gap: 12px; align-items: center; margin: 9px 0; font: 700 12.5px var(--sans); }
+.gg-scheme > div { display: flex; flex-direction: column; gap: 3px; }
+.gg-scheme i { display: block; height: 9px; border-radius: 3px; border: 1px solid var(--ink); }
+.gg-scheme b { font: 800 12px var(--mono); }
+.gg-scheme em { font: 800 12px var(--mono); font-style: normal; color: #E5574F; text-align: right; }
+
+/* robustness table */
+.gg-chk { display: grid; grid-template-columns: 40px 1.3fr 1fr 1fr 1.2fr; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px dashed var(--line); font: 600 12.5px/1.35 var(--sans); color: var(--ink2); overflow: hidden; }
+.gg-chk b { color: var(--ink); font-weight: 800; }
+.gg-chk .id { font: 800 11px var(--mono); background: var(--ink); color: var(--cream); border-radius: 5px; text-align: center; padding: 2px 0; }
+.gg-chk .num { font: 700 11.5px var(--mono); color: var(--ink); }
+.gg-chk .tag { font: 700 11px/1.35 var(--sans); padding: 4px 8px; border-radius: 6px; }
+.gg-chk .tag.s { background: #DDFBF2; color: #0b6f56; }
+.gg-chk .tag.w { background: var(--coral-l); color: #9b2a24; }
+.gg-chk-h { border-top: 0; font: 700 9.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); padding-top: 0; }
+
+@media (max-width: 900px) {
+  .gg-receipts { grid-template-columns: 1fr; max-width: 460px; }
+  .gg-chk { grid-template-columns: 40px 1fr 1fr; }
+  .gg-chk > :nth-child(4), .gg-chk > :nth-child(5) { grid-column: 2 / -1; }
+}
+@media (max-width: 560px) {
+  .gg-gate { grid-template-columns: 78px 1fr 74px; gap: 8px; }
+  .gg-gate-v b { font-size: 18px; }
+  .gg-scheme { grid-template-columns: 1fr 1fr; }
+  .gg-ob b { font-size: 20px; }
+}
+.gg .cs-rank button { grid-template-columns: 22px 1fr 56px 74px; }
+.gg .gg-rec .stamp { top: 12px; right: 12px; font-size: 13px; }

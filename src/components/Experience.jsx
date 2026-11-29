@@ -1,803 +1,282 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import plakshaLogo from "../assets/plaksha_logo.png";
 import leoLogo from "../assets/leo_logo.png";
-import CreativeBridge from "./CreativeBridge";
+import "../styles/experience.css";
+
+/* Half-yearly all-India promotions rating, H2 2017 – Jul 2026 (aggregate, from the India Ratings Atlas) */
+const PROMO_SERIES = [3.399, 3.514, 3.523, 3.538, 3.595, 3.56, 3.454, 3.545, 3.511, 3.59, 3.214, 3.172, 3.196, 3.15, 3.073, 3.071, 3.076, 3.048, 3.085];
+const BREAK_AT = 10; // first half-year after Jun 2022
 
 const experiences = [
   {
-    id: 1,
-    image: plakshaLogo,
-    ticketNo: "TICKET #01",
-    tag: "Policy & Impact",
-    date: "Mar 2026",
-    title: "Research Intern",
-    company: "Plaksha University DEI Lab",
-    description: "Processed multi-source stakeholder data to author a 20-page publication-ready DEI Impact Report, refining raw analytical metrics into structured strategic narratives.",
-    checklist: [
-      "Structured a 15–20 page DEI Impact Report compiling multi-stakeholder metrics",
-      "Synthesized multi-source data into key trend narratives & analytical case studies",
-      "Delivered publication-ready report combining data analysis, storytelling & visualization"
-    ],
-    chips: ["DEI Impact Report", "Stakeholder Metrics", "Data Visualization", "Policy Storytelling"],
-    status: "SHIPPED // PUBLICATION_READY DEI REPORT 🚀",
-    color: "#e17055",
-    accentBg: "rgba(225, 112, 85, 0.08)",
-    borderColor: "rgba(225, 112, 85, 0.25)",
-    sectionBg: "#FAF0EE",
-  },
-  {
-    id: 2,
-    image: leoLogo,
-    ticketNo: "TICKET #02",
-    tag: "Applied NLP & Economics",
-    date: "June 2026 – July 2026",
+    id: "leo",
+    date: "Jun 2026 – Present",
+    year: "2026",
     title: "Data Science Research Intern",
     company: "LEO Lab, Plaksha University",
-    description: "Merged employee review, financial, and stock data across 2,000+ companies to model workplace culture vs market performance using applied NLP sentiment extraction.",
-    checklist: [
-      "Merged employee review, financial & stock data across 2,000+ companies",
-      "Built unified multi-source dataset to model workplace culture vs company performance",
-      "Extracted structured insights from unstructured review text to study perception at scale"
+    image: leoLogo,
+    current: true,
+    accent: "mint",
+    stats: [["1.7M", "reviews"], ["2,000+", "companies"], ["7", "external sources"]],
+    bullets: [
+      "Built a 1.7M-review dataset covering 2,000+ Indian companies by linking AmbitionBox reviews with Refinitiv financial and stock data.",
+      "Found promotion ratings fell 0.41 points after mid-2022 while salary ratings stayed steady; the drop was twice as large in tech.",
+      "Linking seven external sources to test how layoffs, hiring demand, company finances, and wage hikes relate to review trends.",
     ],
-    chips: ["2,000+ Companies", "Employee Review Scraping", "Financial & Stock Data", "Applied NLP"],
-    status: "ACTIVE // 2,000+ FIRMS PROCESSED ⚡",
-    color: "#00cec9",
-    accentBg: "rgba(0, 206, 201, 0.08)",
-    borderColor: "rgba(0, 206, 201, 0.25)",
-    sectionBg: "#F2FAF4",
-  }
+    tools: ["Python", "pandas", "Web scraping", "Refinitiv", "Panel data"],
+    project: 1,
+  },
+  {
+    id: "dei",
+    date: "Mar 2026",
+    year: "2026",
+    title: "Research Intern",
+    company: "Plaksha University",
+    image: plakshaLogo,
+    accent: "peach",
+    stats: [["15–20", "page report"], ["Sole", "author"]],
+    bullets: [
+      "Created a publication-ready 15–20 page DEI Impact Report from multi-source metrics, tables, and visuals.",
+      "Synthesized the findings into key DEI trends and case studies for the university.",
+    ],
+    tools: ["Multi-source metrics", "Tables", "Data visualisation", "Reporting"],
+  },
 ];
 
-function ExperienceCard({ exp, index, onActive, isMobile }) {
-  const cardRef = useRef(null);
-  const [isInView, setIsInView] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+/* Positions of responsibility (from the resume) */
+const clubs = [
+  {
+    id: "kartavya",
+    icon: "🤝",
+    accent: "sun",
+    role: "Member",
+    name: "Kartavya",
+    kind: "Community Service Club",
+    date: "Jan 2025 – Jan 2026",
+    bullets: [
+      "Supported community sessions for underprivileged students in Punjab, helping design the outreach materials and branding.",
+      "Co-developed the club’s brand kit: logo, typography and templates.",
+      "Worked with the design team to drive engagement and turnout at events.",
+    ],
+    tags: ["Social service", "Outreach", "Brand kit"],
+  },
+  {
+    id: "cydef",
+    icon: "🛡️",
+    accent: "lav",
+    role: "Member",
+    name: "CYDEF",
+    kind: "Cyber Defence Club",
+    date: "Jan 2025 – Apr 2025",
+    bullets: [
+      "Raised campus-wide cybersecurity awareness with creatives and social-media campaigns.",
+      "Co-planned and ran club events alongside the design team.",
+    ],
+    tags: ["Cybersecurity awareness", "Campaign design", "Events"],
+  },
+];
 
-  useEffect(() => {
-    const currentRef = cardRef.current;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          onActive(exp.id);
-          if (currentRef) observer.unobserve(currentRef);
-        }
-      },
-      { threshold: isMobile ? 0.15 : 0.25 }
-    );
-    if (currentRef) observer.observe(currentRef);
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-    };
-  }, [exp.id, onActive, isMobile]);
-
+function Clubs() {
+  const [ref, seen] = useSeen();
   return (
-    <div
-      ref={cardRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        width: "100%",
-        maxWidth: "920px",
-        margin: isMobile ? "20px auto" : "28px auto",
-        position: "relative",
-        zIndex: 2,
-        transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, opacity 0.6s ease",
-        transform: isInView
-          ? (isHovered ? "translateY(-4px)" : "translateY(0)")
-          : "translateY(30px)",
-        opacity: isInView ? 1 : 0,
-      }}
-    >
-      {/* Sleek Minimalist Planning Ticket Container */}
-      <div
-        style={{
-          background: "#ffffff",
-          border: "2px solid #1D222E",
-          borderRadius: "16px",
-          boxShadow: isHovered ? "8px 8px 0px #1D222E" : "4px 4px 0px #1D222E",
-          padding: isMobile ? "20px 18px" : "28px 32px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "18px",
-          transition: "box-shadow 0.3s ease",
-          position: "relative",
-          boxSizing: "border-box",
-        }}
-      >
-        {/* Minimal Metallic Pin Cap at Top Center */}
-        <div
-          style={{
-            position: "absolute",
-            top: "-8px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "16px",
-            height: "16px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle at 35% 35%, #ffffff 0%, #cbd5e1 50%, #1D222E 100%)",
-            border: "1.5px solid #1D222E",
-            boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
-            zIndex: 5,
-          }}
-        />
-
-        {/* ── Row 1: Monospace Ticket Meta Header ── */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "10px",
-            borderBottom: "1px solid rgba(29, 34, 46, 0.08)",
-            paddingBottom: "12px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "11px",
-                fontWeight: "800",
-                color: "#1D222E",
-                background: "#FAF6EE",
-                border: "1px solid rgba(29,34,46,0.15)",
-                padding: "2px 8px",
-                borderRadius: "4px",
-                letterSpacing: "0.5px",
-              }}
-            >
-              {exp.ticketNo}
-            </span>
-
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "10px",
-                fontWeight: "700",
-                color: exp.color,
-                background: exp.accentBg,
-                border: `1px solid ${exp.borderColor}`,
-                padding: "2px 8px",
-                borderRadius: "4px",
-                textTransform: "uppercase",
-                letterSpacing: "0.5px",
-              }}
-            >
-              {exp.tag}
-            </span>
-          </div>
-
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "11px",
-              fontWeight: "600",
-              color: "rgba(29, 34, 46, 0.5)",
-            }}
-          >
-            {exp.date}
-          </span>
-        </div>
-
-        {/* ── Row 2: Main Info Grid (Role, Company Logo & Summary) ── */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: isMobile ? "column" : "row",
-            alignItems: isMobile ? "flex-start" : "center",
-            justifyContent: "space-between",
-            gap: "18px",
-          }}
-        >
-          <div style={{ flex: 1 }}>
-            <h3
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: isMobile ? "20px" : "24px",
-                fontWeight: "900",
-                color: "#1D222E",
-                margin: "0 0 4px 0",
-                lineHeight: 1.25,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              {exp.title}
-            </h3>
-
-            <div
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: "14.5px",
-                fontWeight: "700",
-                color: exp.color,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
-              <span>{exp.company}</span>
-            </div>
-
-            <p
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: "14px",
-                fontWeight: "500",
-                color: "rgba(29, 34, 46, 0.75)",
-                lineHeight: 1.5,
-                margin: "8px 0 0 0",
-              }}
-            >
-              {exp.description}
-            </p>
-          </div>
-
-          {/* Minimal Organization Logo Badge */}
-          <div
-            style={{
-              background: "#FAF6EE",
-              border: "1.5px solid rgba(29, 34, 46, 0.12)",
-              borderRadius: "10px",
-              padding: "8px 14px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              maxWidth: isMobile ? "100%" : "160px",
-              alignSelf: isMobile ? "stretch" : "center",
-              flexShrink: 0,
-            }}
-          >
-            <img
-              src={exp.image}
-              alt={exp.company}
-              style={{
-                maxHeight: "40px",
-                maxWidth: "120px",
-                objectFit: "contain",
-              }}
-            />
-          </div>
-        </div>
-
-        {/* ── Row 3: Deliverables Minimal Checklist ── */}
-        <div
-          style={{
-            background: "#FAF6EE",
-            border: "1px solid rgba(29, 34, 46, 0.08)",
-            borderRadius: "10px",
-            padding: "14px 18px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "8px",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "10px",
-              fontWeight: "800",
-              color: "rgba(29, 34, 46, 0.4)",
-              textTransform: "uppercase",
-              letterSpacing: "0.8px",
-              marginBottom: "4px",
-            }}
-          >
-            Key Deliverables
-          </div>
-
-          {exp.checklist.map((item, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "8px",
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: "13.5px",
-                fontWeight: "600",
-                color: "#1D222E",
-                lineHeight: 1.4,
-              }}
-            >
-              <span
-                style={{
-                  color: exp.color,
-                  fontWeight: "900",
-                  fontSize: "12px",
-                  lineHeight: 1.3,
-                }}
-              >
-                ▪
-              </span>
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* ── Row 4: Minimal Tags & Status Pill ── */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "12px",
-            marginTop: "2px",
-          }}
-        >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-            {exp.chips.map((chip, idx) => (
-              <span
-                key={idx}
-                style={{
-                  fontFamily: "'Outfit', sans-serif",
-                  fontSize: "11px",
-                  fontWeight: "700",
-                  color: "rgba(29, 34, 46, 0.8)",
-                  background: "#ffffff",
-                  padding: "3px 9px",
-                  borderRadius: "5px",
-                  border: "1px solid rgba(29, 34, 46, 0.15)",
-                }}
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-
-          <div
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "10px",
-              fontWeight: "800",
-              color: exp.color,
-              background: exp.accentBg,
-              border: `1px solid ${exp.borderColor}`,
-              padding: "4px 10px",
-              borderRadius: "6px",
-              letterSpacing: "0.5px",
-            }}
-          >
-            {exp.status}
-          </div>
-        </div>
+    <div ref={ref} className={`xp-clubs ${seen ? "is-seen" : ""}`}>
+      <div className="xp-clubs__head">
+        <span>Positions of responsibility</span>
+        <h3>Clubs &amp; community</h3>
       </div>
-    </div>
-  );
-}
-
-function TimelineCompletionSeal({ isMobile }) {
-  const sealRef = useRef(null);
-  const [isActivated, setIsActivated] = useState(false);
-
-  useEffect(() => {
-    const currentRef = sealRef.current;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsActivated(true);
-          if (currentRef) {
-            observer.unobserve(currentRef);
-          }
-        }
-      },
-      {
-        threshold: 0.15,
-      }
-    );
-
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-    };
-  }, []);
-
-  const handleReboot = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  };
-
-  return (
-    <div
-      ref={sealRef}
-      style={{
-        display: "flex",
-        flexDirection: isMobile ? "column" : "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: isMobile ? "32px" : "0px",
-        width: "100%",
-        maxWidth: "680px",
-        margin: isMobile ? "50px auto 20px" : "80px auto 40px",
-        position: "relative",
-        zIndex: 2,
-        opacity: isActivated ? 1 : 0,
-        transform: isActivated ? "translateY(0)" : "translateY(40px)",
-        transition: "opacity 1.0s cubic-bezier(0.16, 1, 0.3, 1), transform 1.0s cubic-bezier(0.16, 1, 0.3, 1)",
-        boxSizing: "border-box",
-      }}
-    >
-      {/* 1. Tactile Polaroid snapshot card */}
-      <div
-        style={{
-          width: "240px",
-          background: "#ffffff",
-          border: "2px solid #1D222E",
-          borderRadius: "12px",
-          boxShadow: "4px 4px 0px #1D222E",
-          padding: "14px",
-          transform: isActivated ? "rotate(-3deg)" : "rotate(-12deg) scale(0.9)",
-          transition: "transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease",
-          boxSizing: "border-box",
-          cursor: "default",
-          position: "relative",
-          zIndex: 3,
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "rotate(-0.5deg) translateY(-4px)";
-          e.currentTarget.style.boxShadow = "6px 6px 0px #1D222E";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = "rotate(-3deg) translateY(0)";
-          e.currentTarget.style.boxShadow = "4px 4px 0px #1D222E";
-        }}
-      >
-        {/* Custom Vector SVG Cozy Workstation slot */}
-        <div
-          style={{
-            width: "100%",
-            height: "160px",
-            background: "#1E222F", // Dark blueprint sky background
-            borderRadius: "6px",
-            border: "1.5px solid #1D222E",
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          <svg width="100%" height="100%" viewBox="0 0 200 160" style={{ display: "block" }}>
-            {/* Twinkling star cluster */}
-            <g fill="#FAF6EE" opacity="0.6">
-              <circle cx="25" cy="30" r="1.5" className="star-twinkle-1" />
-              <circle cx="160" cy="40" r="1.2" className="star-twinkle-2" />
-              <circle cx="40" cy="90" r="1.5" className="star-twinkle-2" />
-              <circle cx="175" cy="85" r="1.0" className="star-twinkle-1" />
-            </g>
-
-            {/* Cozy Neon Desk Monitor */}
-            <rect x="55" y="45" width="90" height="60" rx="4" fill="#121622" stroke="#FAF6EE" strokeWidth="2.5" />
-            {/* Monitor Stand */}
-            <path d="M90 105 L110 105 L106 122 L94 122 Z" fill="#FAF6EE" />
-            <rect x="80" y="122" width="40" height="4" rx="1" fill="#FAF6EE" />
-
-            {/* Glowing Green Heart on Screen */}
-            <path
-              d="M100 82 C95 72, 82 72, 82 82 C82 92, 100 102, 100 102 C100 102, 118 92, 118 82 C118 72, 105 72, 100 82 Z"
-              fill="rgba(114, 161, 138, 0.2)"
-              stroke="#72A18A"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Warm Desk Lamp casting yellow light */}
-            <path d="M15 130 L45 130 L38 60 L22 60 Z" fill="rgba(253, 203, 110, 0.12)" /> {/* Light Beam */}
-            <path d="M22 60 L38 60 L30 50 Z" fill="#FAF6EE" /> {/* Lamp Head */}
-            <path d="M30 50 L30 110 C30 110, 20 120, 20 128" stroke="#FAF6EE" strokeWidth="2" fill="none" /> {/* Lamp neck */}
-            <rect x="12" y="128" width="16" height="4" rx="1" fill="#FAF6EE" /> {/* Lamp base */}
-
-            {/* Coffee Mug with rising steam waves */}
-            <rect x="145" y="112" width="16" height="16" rx="3" fill="#C78685" />
-            <path d="M161 116 C165 116, 167 119, 167 122 C167 125, 165 128, 161 128" stroke="#C78685" strokeWidth="2.5" fill="none" /> {/* Handle */}
-            {/* Rising Steam Waves */}
-            <path d="M149 105 Q151 100, 149 95" stroke="#FAF6EE" strokeWidth="1.5" strokeLinecap="round" fill="none" className="coffee-steam-1" />
-            <path d="M154 107 Q156 102, 154 97" stroke="#FAF6EE" strokeWidth="1.5" strokeLinecap="round" fill="none" className="coffee-steam-2" />
-          </svg>
-        </div>
-
-        {/* Polaroid caption signature */}
-        <div
-          style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "9px",
-            fontWeight: "800",
-            color: "#1D222E",
-            marginTop: "12px",
-            textAlign: "center",
-            textTransform: "uppercase",
-            letterSpacing: "0.5px",
-          }}
-        >
-          FILE: SCROLL_COMPLETE.ZIP 📦
-        </div>
-      </div>
-
-      {/* 2. Overlapping yellow post-it/notepad sheet */}
-      <div
-        style={{
-          width: isMobile ? "100%" : "340px",
-          background: "#FFFDF0", // Warm sketchpad scrap yellow
-          border: "2px solid #1D222E",
-          borderRadius: "12px",
-          boxShadow: "4px 4px 0px #1D222E",
-          padding: "24px 28px",
-          transform: isMobile ? "rotate(0deg)" : "rotate(3.5deg) translateX(-20px)", // Organically overlaps polaroid
-          transition: "transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease",
-          boxSizing: "border-box",
-          position: "relative",
-          zIndex: 2,
-          textAlign: "left",
-        }}
-        onMouseEnter={(e) => {
-          if (!isMobile) {
-            e.currentTarget.style.transform = "rotate(1deg) translateX(-20px) translateY(-4px)";
-            e.currentTarget.style.boxShadow = "6px 6px 0px #1D222E";
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isMobile) {
-            e.currentTarget.style.transform = "rotate(3.5deg) translateX(-20px) translateY(0)";
-            e.currentTarget.style.boxShadow = "4px 4px 0px #1D222E";
-          }
-        }}
-      >
-        {/* Retro paperclip vector overlapping at top */}
-        <div style={{ position: "absolute", top: "-14px", left: "40px", zIndex: 4 }}>
-          <svg width="24" height="36" viewBox="0 0 24 36" fill="none" stroke="#1D222E" strokeWidth="2.5">
-            <path d="M8 26 L8 12 A6 6 0 0 1 20 12 L20 22 A4 4 0 0 1 12 22 L12 12 A2 2 0 0 1 16 12 L16 20" strokeLinecap="round" />
-          </svg>
-        </div>
-
-        {/* Heading */}
-        <h4
-          style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: "17px",
-            fontWeight: "900",
-            color: "#1D222E",
-            margin: "0 0 8px 0",
-            letterSpacing: "-0.01em",
-          }}
-        >
-          Thank you for making it this far.
-        </h4>
-
-        {/* Body content */}
-        <p
-          style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: "13px",
-            fontWeight: "600",
-            color: "rgba(29, 34, 46, 0.75)",
-            lineHeight: 1.5,
-            margin: "0 0 16px 0",
-          }}
-        >
-          Seriously, your scroll wheel deserves a raise. If this page was a neural net, your browser would be completely overfit on my credentials by now. 🧠⚡
-        </p>
-
-        {/* Notebook horizontal grid line overlay (subtle) */}
-        <div
-          style={{
-            borderTop: "1px dashed rgba(29, 34, 46, 0.15)",
-            paddingTop: "10px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "9px",
-            color: "rgba(29, 34, 46, 0.4)",
-            fontWeight: "800",
-          }}
-        >
-          <span>LOSS: 0.00 // EPOCHS: 999</span>
-          {/* Compass reboot button styled like a technical compass dial */}
-          <button
-            onClick={handleReboot}
-            style={{
-              background: "#ffffff",
-              border: "1.5px solid #1D222E",
-              borderRadius: "50%",
-              width: "28px",
-              height: "28px",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              boxShadow: "2px 2px 0px #1D222E",
-              transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
-              outline: "none",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "translateY(-1px) rotate(180deg)";
-              e.currentTarget.style.boxShadow = "3px 3px 0px #1D222E";
-              e.currentTarget.style.background = "#FAF0EE";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0) rotate(0deg)";
-              e.currentTarget.style.boxShadow = "2px 2px 0px #1D222E";
-              e.currentTarget.style.background = "#ffffff";
-            }}
-            title="Rollback System to Top!"
-          >
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D222E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="19" x2="12" y2="5" />
-              <polyline points="5,12 12,5 19,12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function Experience() {
-  const [activeExp, setActiveExp] = useState(1);
-  const [isMobile, setIsMobile] = useState(false);
-  const containerRef = useRef(null);
-
-  // Screen responsiveness hook
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 900);
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const activeData = experiences.find((e) => e.id === activeExp);
-  const backdropBg = activeData ? activeData.sectionBg : "#FAF6EE";
-
-  return (
-    <div
-      id="experience"
-      ref={containerRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        background: backdropBg,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        padding: isMobile ? "80px 18px" : "100px 48px",
-        boxSizing: "border-box",
-        overflow: "hidden",
-        transition: "background 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
-      }}
-    >
-      {/* Background blueprint grid overlay */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          backgroundImage:
-            "linear-gradient(to right, rgba(0,0,0,0.018) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.018) 1px, transparent 1px)",
-          backgroundSize: "45px 45px",
-          pointerEvents: "none",
-          zIndex: 0,
-        }}
-      />
-
-      {/* SECTION HEADER */}
-      <div style={{ zIndex: 3, textAlign: "center", marginBottom: "40px", maxWidth: "800px", position: "relative" }}>
-        {/* Small washi accent */}
-        <div
-          style={{
-            position: "absolute",
-            top: "-12px",
-            left: "50%",
-            transform: "translateX(-155px) rotate(-5deg)",
-            width: "46px",
-            height: "14px",
-            background: "rgba(253, 203, 110, 0.6)",
-            border: "1px solid rgba(29, 34, 46, 0.15)",
-            borderRadius: "2px",
-            pointerEvents: "none",
-          }}
-        />
-
-        <h2
-          style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: "clamp(30px, 4.5vw, 50px)",
-            fontWeight: "900",
-            color: "#1D222E",
-            margin: "0 0 16px",
-            lineHeight: 1.1,
-          }}
-        >
-          Work{" "}
-          <span style={{ position: "relative", display: "inline-block" }}>
-            <span
-              style={{
-                position: "absolute",
-                inset: "-4px -8px",
-                background: "#1D222E",
-                transform: "rotate(-1.5deg)",
-                borderRadius: "4px",
-                zIndex: 0,
-              }}
-            />
-            <span style={{ position: "relative", zIndex: 1, color: "#fdcb6e", padding: "0 6px" }}>
-              Experience
-            </span>
-          </span>
-        </h2>
-
-        {/* Subtle zigzag underline */}
-        <svg
-          width="72"
-          height="10"
-          viewBox="0 0 72 10"
-          style={{
-            display: "block",
-            margin: "12px auto 0",
-            opacity: 0.22,
-            pointerEvents: "none",
-          }}
-        >
-          <polyline
-            points="0,5 9,1 18,9 27,1 36,9 45,1 54,9 63,1 72,5"
-            fill="none"
-            stroke="#1D222E"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-
-        <p
-          style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: "16px",
-            fontWeight: "600",
-            color: "rgba(29, 34, 46, 0.65)",
-            lineHeight: 1.6,
-            maxWidth: "640px",
-            margin: "20px auto 0",
-          }}
-        >
-          Applied research milestones, data extraction pipelines, and policy deliverables across Plaksha University & LEO Lab.
-        </p>
-      </div>
-
-      {/* EXPERIENCES PLANNING BOARD CONTAINER */}
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "960px",
-          display: "flex",
-          flexDirection: "column",
-          gap: isMobile ? "20px" : "28px",
-          position: "relative",
-          zIndex: 2,
-        }}
-      >
-        {experiences.map((exp, idx) => (
-          <ExperienceCard
-            key={exp.id}
-            exp={exp}
-            index={idx}
-            onActive={setActiveExp}
-            isMobile={isMobile}
-          />
+      <div className="xp-clubs__grid">
+        {clubs.map((c, i) => (
+          <article key={c.id} className={`xp-club xp-club--${c.accent}`} style={{ "--i": i }}>
+            <span className="xp-tape" aria-hidden="true" />
+            <header>
+              <div className="xp-club__icon" aria-hidden="true">{c.icon}</div>
+              <div>
+                <span className="xp-date">{c.date}</span>
+                <h4>{c.role} · {c.name}</h4>
+                <p>{c.kind}</p>
+              </div>
+            </header>
+            <ul className="xp-bullets">{c.bullets.map(b => <li key={b}>{b}</li>)}</ul>
+            <div className="xp-tools">{c.tags.map(t => <span key={t}>{t}</span>)}</div>
+          </article>
         ))}
-
-        {/* BEYOND THE CODE SECTION */}
-        <CreativeBridge />
-
-        {/* TIMELINE COMPLETION SEAL */}
-        <TimelineCompletionSeal isMobile={isMobile} />
       </div>
     </div>
+  );
+}
+
+/* Awards & recognition (from the resume) */
+const awards = [
+  { icon: "🏆", accent: "sun", kind: "Hackathon", title: "1st place · FinTech Track", org: "DotSlash Hackathon, Plaksha University", prize: "₹25,000",
+    text: "Built CashMark, a supplier payment-tracking and credit-scoring platform, in a 24-hour sprint." },
+  { icon: "🎨", accent: "lav", kind: "Design", title: "Best Design Track", org: "Designathon, Thapar University",
+    text: "High-fidelity Figma prototypes of a premium OTT-style streaming app with AI-driven search and recommendations." },
+  { icon: "📰", accent: "mint", kind: "Writing", title: "Published article", org: "The Morung Express",
+    text: "Co-authored a piece on the psychological and behavioural effects of meditation, turning research into plain language." },
+];
+
+function Awards() {
+  const [ref, seen] = useSeen();
+  return (
+    <div ref={ref} className={`xp-clubs xp-awards ${seen ? "is-seen" : ""}`}>
+      <div className="xp-clubs__head">
+        <span>Recognition</span>
+        <h3>Awards &amp; wins</h3>
+      </div>
+      <div className="xp-awards__grid">
+        {awards.map((a, i) => (
+          <article key={a.title} className={`xp-club xp-club--${a.accent}`} style={{ "--i": i }}>
+            <span className="xp-tape" aria-hidden="true" />
+            <div className="xp-award__top">
+              <div className="xp-club__icon" aria-hidden="true">{a.icon}</div>
+              {a.prize ? <span className="xp-award__prize">{a.prize}</span> : <span className="xp-date">{a.kind}</span>}
+            </div>
+            <h4>{a.title}</h4>
+            <p className="xp-award__org">{a.org}</p>
+            <p className="xp-award__text">{a.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* Bold every figure in a bullet (1.7M, 2,000+, 0.41, 15–20 …) */
+function withFigures(text) {
+  return text.split(/((?<![\w-])\d[\d,.]*(?:–\d+)?[%MK+]*)/g).map((part, i) =>
+    i % 2 ? <strong key={i}>{part}</strong> : part
+  );
+}
+
+function useSeen() {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, seen];
+}
+
+function PromotionsSpark() {
+  const W = 300, H = 120, L = 8, R = 8, T = 18, B = 22;
+  const lo = 2.95, hi = 3.65;
+  const sx = i => L + i / (PROMO_SERIES.length - 1) * (W - L - R);
+  const sy = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const d = PROMO_SERIES.map((v, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join("");
+  const bx = (sx(BREAK_AT - 1) + sx(BREAK_AT)) / 2;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="xp-spark" role="img" aria-label="All-India promotions rating, half-yearly: steady near 3.5 until mid-2022, then a drop to about 3.1">
+      <rect x={bx} y={T - 6} width={W - R - bx} height={H - T - B + 6} className="xp-spark__after" />
+      <line x1={bx} x2={bx} y1={T - 10} y2={H - B} className="xp-spark__break" />
+      <text x={bx + 5} y={T - 1} className="xp-spark__label">MID-2022</text>
+      <path d={d} className="xp-spark__line" pathLength="1" />
+      <circle cx={sx(PROMO_SERIES.length - 1)} cy={sy(PROMO_SERIES[PROMO_SERIES.length - 1])} r="4.5" className="xp-spark__dot" />
+      <text x={L} y={H - 6} className="xp-spark__axis">2017</text>
+      <text x={W - R} y={H - 6} className="xp-spark__axis" textAnchor="end">2026</text>
+    </svg>
+  );
+}
+
+function ReportStack() {
+  return (
+    <div className="xp-report" aria-hidden="true">
+      {[0, 1, 2, 3].map(i => (
+        <div key={i} className="xp-report__page" style={{ "--i": i }}>
+          {i === 3 && <>
+            <b>DEI Impact Report</b>
+            <span className="xp-report__bars"><i style={{ height: "40%" }} /><i style={{ height: "70%" }} /><i style={{ height: "55%" }} /><i style={{ height: "85%" }} /></span>
+            <span className="xp-report__lines"><i /><i /><i /></span>
+          </>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ExperienceCard({ experience, index, onProjectOpen }) {
+  const [ref, seen] = useSeen();
+  const e = experience;
+  return (
+    <li ref={ref} className={`xp-item xp-item--${e.accent} ${seen ? "is-seen" : ""}`} style={{ "--i": index }}>
+      <div className="xp-rail" aria-hidden="true">
+        <span className={`xp-node ${e.current ? "xp-node--live" : ""}`} />
+      </div>
+      <article className="xp-card">
+        <span className="xp-tape" aria-hidden="true" />
+        <header className="xp-card__head">
+          <div className="xp-logo"><img src={e.image} alt="" /></div>
+          <div className="xp-card__titles">
+            <div className="xp-card__meta">
+              <span className="xp-date">{e.date}</span>
+              {e.current && <span className="xp-live"><i />Current</span>}
+            </div>
+            <h3>{e.title}</h3>
+            <p className="xp-company">{e.company}</p>
+          </div>
+        </header>
+
+        <div className="xp-card__body">
+          <div className="xp-card__text">
+            <ul className="xp-bullets">
+              {e.bullets.map(b => <li key={b}>{withFigures(b)}</li>)}
+            </ul>
+            <div className="xp-tools">{e.tools.map(t => <span key={t}>{t}</span>)}</div>
+          </div>
+
+          <aside className="xp-panel">
+            <div className="xp-stats">
+              {e.stats.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}
+            </div>
+            {e.id === "leo" ? (
+              <>
+                <div className="xp-panel__label">Promotions rating · all India · half-yearly</div>
+                <PromotionsSpark />
+                {onProjectOpen && e.project && (
+                  <button className="xp-link" onClick={() => onProjectOpen(e.project)}>See the full atlas in the project →</button>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="xp-panel__label">Written, built and designed end to end</div>
+                <ReportStack />
+              </>
+            )}
+          </aside>
+        </div>
+      </article>
+    </li>
+  );
+}
+
+export default function Experience({ onProjectOpen }) {
+  return (
+    <section id="experience" className="experience-section">
+      <div className="experience-section__inner">
+        <header className="experience-section__header">
+          <svg className="xp-star" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M9 1 L10.2 7.2 L16.5 9 L10.2 10.8 L9 17 L7.8 10.8 L1.5 9 L7.8 7.2 Z" />
+          </svg>
+          <h2>
+            Work{" "}
+            <span className="xp-h2-tag"><span>Experience</span></span>
+          </h2>
+          <svg className="xp-zigzag" width="72" height="10" viewBox="0 0 72 10" aria-hidden="true">
+            <polyline points="0,5 9,1 18,9 27,1 36,9 45,1 54,9 63,1 72,5" />
+          </svg>
+          <p>Research roles focused on data, people, and the questions that connect them, plus the clubs I give my time to.</p>
+        </header>
+        <ol className="xp-list">
+          {experiences.map((experience, index) => (
+            <ExperienceCard key={experience.id} experience={experience} index={index} onProjectOpen={onProjectOpen} />
+          ))}
+        </ol>
+        <Clubs />
+        <Awards />
+      </div>
+    </section>
   );
 }

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local backups (not part of the site)
+_backup_*/
+tmp/

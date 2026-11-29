@@ -1,0 +1,58 @@
+/* ─── Glucose project page: builds on sentiment.css (cs- classes) ─── */
+.cs.gl {
+  --gold: #ff9f97;        /* card accent: coral, matches the homepage card */
+  --gold-l: #FFE9E6;
+  --cgm: #E5574F;          /* CGM / glucose */
+  --hr: #6c5ce7;           /* heart rate */
+  --time: #0E9F9A;         /* time features */
+  --base: #1D222E;
+}
+.gl .cs-h1 span { background: #ff9f97; }
+.gl .cs-h1 { font-size: clamp(40px, 6.2vw, 78px); }
+
+/* experiment picker */
+.gl-exps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.gl-exp { border: 2px solid var(--ink); border-radius: 10px; background: var(--cream); padding: 8px 10px; text-align: left; transition: background .2s, box-shadow .2s, transform .15s; }
+.gl-exp b { display: block; font: 900 15px var(--sans); }
+.gl-exp span { font: 700 10px var(--mono); color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; }
+.gl-exp.on { background: var(--ink); color: var(--cream); box-shadow: 3px 3px 0 var(--gold); }
+.gl-exp.on span { color: rgba(250,246,238,.7); }
+.gl-inputs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
+.gl-in { display: inline-flex; align-items: center; gap: 6px; font: 800 12px var(--sans); padding: 4px 10px; border-radius: 20px; border: 2px solid currentColor; transition: opacity .3s, filter .3s; }
+.gl-in.off { opacity: .28; filter: grayscale(1); text-decoration: line-through; }
+.gl-q { font: 600 13.5px/1.45 var(--sans); color: var(--ink2); min-height: 40px; }
+
+/* design lanes */
+.gl-lane { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; margin: 8px 0; }
+.gl-lane > span { font: 700 11px var(--mono); color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; }
+.gl-track { position: relative; height: 34px; border: 2px solid var(--ink); border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(29,34,46,.05) 0 6px, transparent 6px 12px); overflow: hidden; }
+.gl-seg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font: 800 11.5px var(--sans); color: var(--ink); border-right: 2px solid var(--ink); white-space: nowrap; overflow: hidden; }
+.gl-key { display: flex; gap: 14px; flex-wrap: wrap; font: 700 11px var(--sans); color: var(--ink2); margin-top: 10px; }
+.gl-key i { display: inline-block; width: 14px; height: 12px; border: 1.5px solid var(--ink); border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+
+/* before / after */
+.gl-ba { display: grid; grid-template-columns: 170px 1fr; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--paper); }
+.gl-ba > div { padding: 10px 14px; border-bottom: 1px dashed var(--line); font: 600 13.5px/1.4 var(--sans); }
+.gl-ba > div:nth-last-child(-n+2) { border-bottom: 0; }
+.gl-ba .k { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); background: rgba(29,34,46,.03); display: flex; align-items: center; }
+.gl-ba .v.prev { color: #9b2a24; }
+.gl-ba .v.cur { color: #0b6f6b; }
+
+/* PPG density */
+.gl-dense { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gl-dense .cs-card { padding: 16px 18px; }
+.gl-big { font: 900 clamp(34px, 4.6vw, 52px)/1 var(--sans); letter-spacing: -.03em; }
+
+.gl-role { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.gl-role .cs-ins b { font-size: 22px; }
+.gl-priv { display: inline-flex; align-items: center; gap: 8px; font: 700 11px var(--mono); letter-spacing: .05em; color: #0b6f6b; background: var(--teal-l); border: 1.5px solid #0E9F9A; border-radius: 20px; padding: 3px 10px; text-transform: uppercase; }
+
+@media (max-width: 900px) {
+  .gl-dense, .gl-role { grid-template-columns: 1fr 1fr; }
+  .gl-ba { grid-template-columns: 120px 1fr; }
+}
+@media (max-width: 560px) {
+  .gl-exp span { font-size: 8.5px; }
+  .gl-dense, .gl-role { grid-template-columns: 1fr; }
+  .gl-lane { grid-template-columns: 1fr; gap: 4px; }
+}

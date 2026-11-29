@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react'
 import Hero from './components/Hero'
-import CreativeBridge from './components/CreativeBridge'
 import Skills from './components/Skills'
 import Projects from './components/Projects'
 import Experience from './components/Experience'
+import CreativeBridge from './components/CreativeBridge'
 import Footer from './components/Footer'
+import Contact from './components/Contact'
 import Navbar from './components/Navbar'
 import { ProjectPage } from './components/ProjectPage'
 import PageDecorator from './components/PageDecorator'
@@ -50,7 +51,9 @@ function App() {
       <Hero />
       <Skills />
       <Projects onProjectOpen={handleProjectOpen} />
-      <Experience />
+      <Experience onProjectOpen={handleProjectOpen} />
+      <CreativeBridge />
+      <Contact />
       <Footer />
     </>
   )
