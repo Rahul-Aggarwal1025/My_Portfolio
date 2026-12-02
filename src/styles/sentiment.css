@@ -21,7 +21,7 @@
   background-size: 45px 45px;
   color: var(--ink);
   font-family: var(--sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .cs * { box-sizing: border-box; }
 .cs button { font-family: inherit; color: inherit; cursor: pointer; }

@@ -248,7 +248,7 @@ export function ProjectPage({ projectId, onBack }) {
       backgroundImage: "linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px)",
       backgroundSize: "45px 45px",
       position: "relative",
-      overflowX: "hidden",
+      overflowX: "clip",
     }}>
       {/* Radial glow matching site */}
       <div style={{

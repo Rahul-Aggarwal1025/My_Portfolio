@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Hero from './components/Hero'
 import Skills from './components/Skills'
 import Projects from './components/Projects'
@@ -9,26 +9,49 @@ import Contact from './components/Contact'
 import Navbar from './components/Navbar'
 import { ProjectPage } from './components/ProjectPage'
 import PageDecorator from './components/PageDecorator'
+import { idFromPath, pathFor, setTitle } from './projectRoutes'
 
 function App() {
-  const [activeProject, setActiveProject] = useState(null);
-  const savedScrollY = useRef(0);
+  // The URL decides what is shown, so every project has its own shareable link
+  const [activeProject, setActiveProject] = useState(() => idFromPath(window.location.pathname));
+  const savedScrollY = useRef(null);
+
+  // Restore the homepage scroll position, or land on the projects section
+  const showHome = () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (savedScrollY.current != null) window.scrollTo(0, savedScrollY.current);
+      else document.getElementById("projects")?.scrollIntoView();
+    }));
+  };
+
+  useEffect(() => {
+    setTitle(activeProject);
+  }, [activeProject]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const id = idFromPath(window.location.pathname);
+      setActiveProject(id);
+      if (id === null) showHome(); else window.scrollTo(0, 0);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const handleProjectOpen = (id) => {
-    // Save current scroll position before navigating away
     savedScrollY.current = window.scrollY;
+    window.history.pushState({ fromHome: true }, "", pathFor(id));
     setActiveProject(id);
-    window.scrollTo(0, 0); // go to top of project page
+    window.scrollTo(0, 0);
   };
 
   const handleBack = () => {
+    // Opened from the homepage: a real browser "back", so history stays tidy
+    if (window.history.state?.fromHome) { window.history.back(); return; }
+    // Opened directly from a shared link: go to the homepage's projects section
+    window.history.pushState({}, "", "/");
     setActiveProject(null);
-    // Restore scroll position on next paint
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        window.scrollTo(0, savedScrollY.current);
-      });
-    });
+    showHome();
   };
 
   // When a project is open, show only its detail page (no navbar/hero)
