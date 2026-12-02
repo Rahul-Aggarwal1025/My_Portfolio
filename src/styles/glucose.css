@@ -19,6 +19,8 @@
 .gl-exp.on span { color: rgba(250,246,238,.7); }
 .gl-inputs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
 .gl-in { display: inline-flex; align-items: center; gap: 6px; font: 800 12px var(--sans); padding: 4px 10px; border-radius: 20px; border: 2px solid currentColor; transition: opacity .3s, filter .3s; }
+/* darker text for readability; the chip border keeps the series colour */
+.gl-in:not(.off) { filter: brightness(0.78); }
 .gl-in.off { opacity: .28; filter: grayscale(1); text-decoration: line-through; }
 .gl-q { font: 600 13.5px/1.45 var(--sans); color: var(--ink2); min-height: 40px; }
 

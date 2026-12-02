@@ -69,7 +69,11 @@ export default function PageDecorator() {
         color: ["#00cec9", "#6c5ce7", "#fdcb6e"][Math.floor(Math.random() * 3)],
       });
     };
-    window.addEventListener("mousemove", onMouseMove);
+    // The loop only runs while there are particles to draw; a mouse move restarts it
+    let running = false;
+    const start = () => { if (!running) { running = true; animId = requestAnimationFrame(render); } };
+    const onMove = (e) => { onMouseMove(e); if (particles.length) start(); };
+    window.addEventListener("mousemove", onMove);
 
     const render = () => {
       ctx.clearRect(0, 0, w, h);
@@ -86,14 +90,14 @@ export default function PageDecorator() {
         ctx.fill();
         ctx.restore();
       }
-      animId = requestAnimationFrame(render);
+      if (particles.length) animId = requestAnimationFrame(render);
+      else running = false;
     };
-    render();
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mousemove", onMove);
     };
   }, []);
 

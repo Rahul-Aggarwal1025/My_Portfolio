@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clamp } from "./util";
-import { Reveal, CountUp, Head, Seg, TopBar } from "./ui";
+import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import DATA from "../../data/solar_data.json";
 import "../../styles/sentiment.css";
 import "../../styles/glucose.css";
@@ -415,7 +415,7 @@ export default function SolarProject({ onBack }) {
         <CaseStudies />
         <Drivers />
         <Role />
-        <div className="cs-foot"><button onClick={onBack}>← Return to Homepage</button></div>
+        <Foot title="Solar Irradiance Forecasting" onBack={onBack} />
       </div>
     </div>
   );

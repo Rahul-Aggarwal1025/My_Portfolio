@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { sgn } from "./util";
-import { Reveal, CountUp, Head, Seg, TopBar } from "./ui";
+import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import DATA from "../../data/looped_data.json";
 import "../../styles/sentiment.css";
 import "../../styles/glucose.css";
@@ -510,7 +510,7 @@ export default function LoopedLMProject({ onBack }) {
         <Problems />
         <Negatives />
         <Role />
-        <div className="cs-foot"><button onClick={onBack}>← Return to Homepage</button></div>
+        <Foot title="Early Exit for Looped Language Models" onBack={onBack} />
       </div>
     </div>
   );

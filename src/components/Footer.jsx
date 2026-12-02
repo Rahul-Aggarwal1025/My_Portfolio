@@ -52,7 +52,11 @@ function Footer() {
           className="footer-brand-col"
           style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "8px" }}
         >
-          <h4
+          <div
+            role="link"
+            tabIndex={0}
+            aria-label="Back to top"
+            onKeyDown={(e) => { if (e.key === "Enter") window.scrollTo({ top: 0, behavior: "smooth" }); }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             style={{
               fontSize: "20px",
@@ -64,7 +68,7 @@ function Footer() {
             }}
           >
             R<span style={{ color: "#a29bfe" }}>.</span>
-          </h4>
+          </div>
           <p
             className="footer-brand-desc"
             style={{
@@ -101,7 +105,7 @@ function Footer() {
         <div className="footer-links-grid" style={{ display: "flex", flexWrap: "wrap", gap: "48px" }}>
           {/* Navigation links */}
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <h5
+            <h3
               style={{
                 fontSize: "11px",
                 fontWeight: "900",
@@ -112,7 +116,7 @@ function Footer() {
               }}
             >
               Explore
-            </h5>
+            </h3>
             {navItems.map((item, idx) => (
               <a
                 key={idx}
@@ -135,7 +139,7 @@ function Footer() {
 
           {/* Social / Contact Links */}
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <h5
+            <h3
               style={{
                 fontSize: "11px",
                 fontWeight: "900",
@@ -146,7 +150,7 @@ function Footer() {
               }}
             >
               Connect
-            </h5>
+            </h3>
             {socialItems.map((item, idx) => (
               <a
                 key={idx}
@@ -209,7 +213,7 @@ function Footer() {
           gap: "12px",
           fontSize: "11.5px",
           fontWeight: "500",
-          color: "rgba(250, 246, 238, 0.4)",
+          color: "rgba(250, 246, 238, 0.66)",
         }}
       >
         <span>© 2026 Rahul. Hand-crafted using React & Vite.</span>

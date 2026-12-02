@@ -1,6 +1,8 @@
 /* Shared building blocks for the interactive project pages */
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
+import { CodeLink } from "../CodeLink";
+import { codeForTitle } from "../../projectLinks";
 
 export function Reveal({ children, delay = 0, y = 22 }) {
   return (
@@ -52,6 +54,17 @@ export function TopBar({ title, onBack, links }) {
       <nav className="cs-nav">
         {links.map(([id, l]) => <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>{l}</a>)}
       </nav>
+      <CodeLink code={codeForTitle(title)} variant="bar" />
+    </div>
+  );
+}
+
+/* Footer of a project page: back button plus the code link */
+export function Foot({ title, onBack }) {
+  return (
+    <div className="cs-foot">
+      <button onClick={onBack}>← Return to Homepage</button>
+      <CodeLink code={codeForTitle(title)} variant="foot" />
     </div>
   );
 }

@@ -158,20 +158,34 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   margin-top: 40px;
 }
+/* Each dot is a 24px tap target; the visible dot is drawn by ::before */
 .projects-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: width .3s ease;
+}
+.projects-dot::before {
+  content: "";
   width: 11px;
   height: 11px;
-  padding: 0;
+  box-sizing: border-box;
   border: 1.8px solid #1d222e;
   border-radius: 50%;
   background: transparent;
-  cursor: pointer;
-  transition: width .3s ease, background .3s ease;
+  transition: width .3s ease, background .3s ease, border-radius .3s ease;
 }
-.projects-dot.is-active { width: 28px; border-radius: 6px; background: #1d222e; }
+.projects-dot.is-active { width: 32px; }
+.projects-dot.is-active::before { width: 28px; border-radius: 6px; background: #1d222e; }
 .projects-dot:focus-visible { outline: 2px solid #1d222e; outline-offset: 3px; }
 .projects-count {
   margin-left: 6px;
@@ -182,11 +196,19 @@
 
 .projects-arrow--inline { display: none; }
 
+/* Grid mode (tablet and up): all projects visible, no arrows */
+.projects-carousel.is-grid > .projects-arrow { display: none; }
+.projects-carousel.is-grid .projects-page {
+  flex-wrap: wrap;
+  row-gap: 64px;
+  column-gap: 40px;
+}
+
 @media (max-width: 560px) {
   /* phones: arrows move down next to the dots so the clipboard gets the full width */
   .projects-carousel > .projects-arrow { display: none; }
   .projects-arrow--inline { display: grid; width: 38px; height: 38px; font-size: 16px; box-shadow: 2px 2px 0 #1d222e; }
-  .projects-dots { gap: 8px; }
+  .projects-dots { gap: 2px; }
   .projects-page { padding: 12px 0; }
 }
 
@@ -239,4 +261,40 @@
   margin: 0;
   color: #1d222e;
   font: 600 15px/1.6 'Outfit', sans-serif;
+}
+
+/* ─── Code links (GitHub / private) ─── */
+.code-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 800 12px/1 'Outfit', sans-serif; color: #1D222E; text-decoration: none;
+  background: #fff; border: 2px solid #1D222E; border-radius: 8px; padding: 7px 11px;
+  box-shadow: 2px 2px 0 #1D222E; white-space: nowrap;
+  transition: transform .15s ease, box-shadow .15s ease, background .2s ease, color .2s ease;
+}
+a.code-link:hover { background: #1D222E; color: #FAF6EE; transform: translateY(-1px); box-shadow: 3px 3px 0 #1D222E; }
+a.code-link:focus-visible { outline: none; box-shadow: 0 0 0 3px #FAF6EE, 0 0 0 6px #1D222E; }
+.code-link svg { font-size: 1.15em; flex-shrink: 0; }
+.code-link.is-private { background: #f1ede4; color: rgba(29,34,46,.7); border-style: dashed; box-shadow: none; cursor: default; }
+.code-link--bar { margin-left: 8px; flex-shrink: 0; }
+.code-link--foot { font-size: 15px; padding: 11px 20px; border-radius: 8px; box-shadow: 4px 4px 0 #1D222E; }
+.code-link--foot.is-private { font-size: 13px; }
+.cs-foot { gap: 14px; flex-wrap: wrap; align-items: center; }
+/* small tag on the clipboard's top wood edge */
+.code-link--card {
+  position: absolute; top: 7px; left: 12px; z-index: 6;
+  font-size: 10px; min-height: 24px; box-sizing: border-box; padding: 4px 8px; gap: 4px; border-width: 1.6px; border-radius: 6px; box-shadow: 1.5px 1.5px 0 #1D222E;
+}
+.code-link--card.is-private { background: rgba(255,253,240,.85); box-shadow: none; }
+@media (max-width: 720px) {
+  .code-link--bar { margin-left: auto; padding: 6px 9px; font-size: 11px; }
+  .code-link--bar.is-private span { display: none; }
+}
+
+/* ─── Featured (top 2) clipboards: thicker outline + a hard shadow in the project's own colour ─── */
+.project-clipboard.is-featured {
+  border-width: 2.6px !important;
+  box-shadow: 4px 4px 0 #1D222E, 10px 10px 0 var(--accent) !important;
+}
+.project-clipboard.is-featured.is-hovered {
+  box-shadow: 5px 5px 0 #1D222E, 13px 13px 0 var(--accent) !important;
 }

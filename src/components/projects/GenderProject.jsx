@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clamp, mix } from "./util";
-import { Reveal, CountUp, Head, Seg, TopBar } from "./ui";
+import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import GS from "../../data/gender_states.json";
 import "../../styles/sentiment.css";
 import "../../styles/glucose.css";
@@ -36,7 +36,7 @@ function Gate({ label, sub, v, txt, p, max }) {
         <span className="mid" />
         <motion.i initial={false} animate={{ left: v < 0 ? `${50 - w}%` : "50%", width: `${w}%` }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ background: v < 0 ? CORAL : MINT }} />
       </div>
-      <div className="gg-gate-v"><b className="num" style={{ color: v < 0 ? CORAL : MINT_D }}>{txt}</b><span>{p}</span></div>
+      <div className="gg-gate-v"><b className="num" style={{ color: v < 0 ? "#c2362e" : "#087a5f" }}>{txt}</b><span>{p}</span></div>
     </div>
   );
 }
@@ -440,7 +440,7 @@ export default function GenderProject({ onBack }) {
         <RuledOut />
         <Robust />
         <Role />
-        <div className="cs-foot"><button onClick={onBack}>← Return to Homepage</button></div>
+        <Foot title="Gender Gap in Healthcare Spending" onBack={onBack} />
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { ProjectCardFigure } from "./ProjectEvidence";
 import "../styles/project-evidence.css";
+import { CodeLink } from "./CodeLink";
+import { codeFor } from "../projectLinks";
 
 /* ─── Cozy, Hand-Drawn Notebook Collage Palette ──────────────────────
    Backdrop:    #FAF6EE  (warm cream)
@@ -21,6 +23,7 @@ const projects = [
     evidence: { label: "Largest WLB-fall vs rise quintile spread", value: "+2.16% / quarter", note: "Newey–West t = 3.14" },
     emoji: "📈",
     color: "#fdcb6e", // warm gold
+    featured: true,
     tabLabel: "ALPHA.FIN",
   },
   {
@@ -32,6 +35,7 @@ const projects = [
     chips: ["PyTorch", "LLMs", "SLURM / HPC", "KV cache"],
     emoji: "🧠",
     color: "#a29bfe", // soft lavender
+    featured: true,
     tabLabel: "LOOP.LM",
   },
   {
@@ -153,10 +157,11 @@ function ProjectCard({ project, index, onClick }) {
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
       role="button"
       tabIndex={0}
-      aria-label={`Open project: ${project.title}`}
-      className={`project-clipboard ${hovered ? "is-hovered" : ""}`}
+      aria-label={`Open ${project.featured ? "featured " : ""}project: ${project.title}`}
+      className={`project-clipboard ${hovered ? "is-hovered" : ""} ${project.featured ? "is-featured" : ""}`}
       style={{
         position: "relative",
+        "--accent": project.color,
         width: "290px",
         height: "375px",
         background: "#CBA375", // Masonite wooden clipboard tan texture
@@ -187,6 +192,9 @@ function ProjectCard({ project, index, onClick }) {
         <span className="clipboard-open__arrow">{"→"}</span>
       </span>
 
+      {/* Code link on the top wood edge */}
+      <CodeLink code={codeFor(project.id)} variant="card" />
+
       {/* 1. Metal Spring Clip (Steel Hardware) absolute at top center */}
       <div
         style={{
@@ -202,7 +210,7 @@ function ProjectCard({ project, index, onClick }) {
           {/* Spring clip plate */}
           <path
             d="M 6,24 L 54,24 Q 56,24 56,20 L 52,4 Q 51,1 48,1 L 12,1 Q 9,1 8,4 L 4,20 Q 4,24 6,24 Z"
-            fill="#DFE6E9"
+            fill={project.featured ? project.color : "#DFE6E9"}
             stroke="#1D222E"
             strokeWidth="1.8"
             strokeLinejoin="round"
@@ -403,7 +411,8 @@ function Projects({ onProjectOpen }) {
     const handleResize = () => {
       const w = window.innerWidth;
       setIsMobile(w <= 900);
-      setPerPage(w >= 1100 ? 3 : w >= 760 ? 2 : 1);
+      // Tablet and up: every project visible at once in a grid. Phones: swipeable one-card carousel.
+      setPerPage(w >= 760 ? projects.length : 1);
     };
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -514,19 +523,25 @@ function Projects({ onProjectOpen }) {
         ctx.lineTo(mouse.x, mouse.y + 6);
         ctx.stroke();
       } else {
-        // Slowly ease mouse coordinates out to null when cursor departs
+        // Cursor left: clear once and stop the loop until it comes back
         mouse.x = null;
         mouse.y = null;
+        running = false;
+        return;
       }
 
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    animate();
+    // Only animate while the cursor is over the section
+    let running = false;
+    const startLoop = () => { if (!running) { running = true; animationFrameId = requestAnimationFrame(animate); } };
+    parent.addEventListener("mousemove", startLoop);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
       parent.removeEventListener("mousemove", handleMouseMove);
+      parent.removeEventListener("mousemove", startLoop);
       parent.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("resize", handleResize);
     };
@@ -685,7 +700,7 @@ function Projects({ onProjectOpen }) {
 
       {/* COZY SPEC FOLDER CAROUSEL */}
       <div
-        className="projects-carousel"
+        className={`projects-carousel ${pageCount === 1 ? "is-grid" : ""}`}
         role="region"
         aria-roledescription="carousel"
         aria-label="Projects"
@@ -722,7 +737,8 @@ function Projects({ onProjectOpen }) {
         </button>
       </div>
 
-      {/* Page dots + counter */}
+      {/* Page dots + counter (only when paging) */}
+      {pageCount > 1 && (
       <div className="projects-dots">
         <button type="button" className="projects-arrow projects-arrow--inline" onClick={prev} aria-label="Previous projects">
           <span aria-hidden="true">←</span>
@@ -742,6 +758,7 @@ function Projects({ onProjectOpen }) {
           <span aria-hidden="true">→</span>
         </button>
       </div>
+      )}
     </section>
   );
 }

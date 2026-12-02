@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { M, clamp } from "./util";
-import { Reveal, CountUp, Head, Seg, TopBar } from "./ui";
+import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import "../../styles/sentiment.css";
 import "../../styles/glucose.css";
 
@@ -487,7 +487,7 @@ export default function GlucoseProject({ onBack }) {
         <Rebuild />
         <NextStep />
         <Role />
-        <div className="cs-foot"><button onClick={onBack}>← Return to Homepage</button></div>
+        <Foot title="Non-Invasive Glucose Monitoring" onBack={onBack} />
       </div>
     </div>
   );

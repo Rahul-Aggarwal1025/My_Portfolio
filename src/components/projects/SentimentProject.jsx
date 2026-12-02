@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { M, sgn, fx, fmtInt, clamp, mix, useCompact } from "./util";
-import { Reveal, CountUp, Head, Seg, TopBar } from "./ui";
+import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import ATLAS from "../../data/promotions_atlas.json";
 import "../../styles/sentiment.css";
 
@@ -687,7 +687,7 @@ export default function SentimentProject({ onBack }) {
         <Horizon />
         <Mechanisms />
         <Pipeline />
-        <div className="cs-foot"><button onClick={onBack}>← Return to Homepage</button></div>
+        <Foot title="Employee Sentiment & Stock Returns" onBack={onBack} />
       </div>
     </div>
   );

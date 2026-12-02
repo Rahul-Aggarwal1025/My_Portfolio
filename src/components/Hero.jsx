@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import avatar from "../assets/avatar.webp" // Standard Vite relative asset import 1
+// Main photo lives in /public so index.html can preload it (it is the largest thing on first paint)
+const avatar = "/avatar.webp"
 import avatar2 from "../assets/avatar2.webp" // Standard Vite relative asset import 2
-import qrCode from "../assets/qr_code.png"
 import resumePdf from "../assets/resume_rahul.pdf"
 import lkIcon from "../assets/lk_icon.png"
 import mailIcon from "../assets/mail_icon.png"
@@ -128,7 +128,11 @@ function Hero() {
 
       {/* Headline: who I am and what I do, readable in the first few seconds */}
       <div className="hero-headline">
-        <div className="hero-kicker">Data science · Econometrics · Plaksha University</div>
+        <div className="hero-kicker">
+          <span className="hero-kicker__item"><i style={{ background: "#00cec9" }} />Data science</span>
+          <span className="hero-kicker__item"><i style={{ background: "#a29bfe" }} />Econometrics</span>
+          <span className="hero-kicker__item"><i style={{ background: "#fdcb6e" }} />Plaksha University</span>
+        </div>
         <h1>I turn messy data into <span>evidence.</span></h1>
         <p>I build datasets from scratch and test what they really show, across finance, health and machine learning. Open to data science and research internships.</p>
         <div className="hero-cta">
@@ -419,7 +423,11 @@ function Hero() {
                   {/* Slide 1: avatar.png (Visible by default) */}
                   <img
                     src={avatar}
-                    alt="Rahul Aggarwal Slide 1"
+                    alt="Rahul Aggarwal"
+                    width="226"
+                    height="303"
+                    fetchPriority="high"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -434,7 +442,13 @@ function Hero() {
                   {/* Slide 2: avatar2.png (Visible on hover) */}
                   <img
                     src={avatar2}
-                    alt="Rahul Aggarwal Slide 2"
+                    alt=""
+                    aria-hidden="true"
+                    width="226"
+                    height="303"
+                    loading="lazy"
+                    fetchPriority="low"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -480,7 +494,7 @@ function Hero() {
                 {/* Title tagline */}
                 <div style={{
                   fontSize: "15px",
-                  color: "#7f8c8d",
+                  color: "#5d6a6b",
                   fontWeight: "600",
                   marginTop: "6px",
                   letterSpacing: "0.5px",
@@ -504,66 +518,31 @@ function Hero() {
           alignItems: "center",
           gap: "25px"
         }}>
-          {/* QR Code Card leading to documents folder */}
+          {/* Documents button: opens the shared Google Drive folder */}
           <a
+            className="hero-docs-btn"
             href="https://drive.google.com/drive/folders/1-DKzXdJtBB0JqcTNhFhv4bbE-7whR50h?usp=sharing"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              width: "100%",
-              background: "#ffffff",
-              borderRadius: "20px",
-              padding: "20px",
-              boxShadow: "0 15px 35px rgba(0,0,0,0.06)",
-              border: "1px solid rgba(0,0,0,0.05)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textDecoration: "none",
-              transition: "transform 0.2s ease, boxShadow 0.2s ease",
-              transform: "rotate(1.5deg)" // Slight organic rotation
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "translateY(-4px) rotate(1.5deg)";
-              e.currentTarget.style.boxShadow = "0 20px 45px rgba(0,0,0,0.1)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0) rotate(1.5deg)";
-              e.currentTarget.style.boxShadow = "0 15px 35px rgba(0,0,0,0.06)";
-            }}
+            aria-label="View documents (opens Google Drive folder in a new tab)"
           >
-            {/* High-Fidelity Dense Vector QR Code Container */}
-            <div style={{
-              background: "#ffffff",
-              padding: "8px",
-              borderRadius: "12px",
-              boxShadow: "inset 0 1px 3px rgba(0,0,0,0.05)",
-              border: "1px solid rgba(0,0,0,0.04)"
-            }}>
-              <img
-                src={qrCode}
-                alt="Documents QR Code"
-                style={{
-                  width: "115px",
-                  height: "115px",
-                  display: "block",
-                  imageRendering: "pixelated"
-                }}
-              />
-            </div>
-
-            <div style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: "12px",
-              fontWeight: "700",
-              color: "#06727c",
-              textTransform: "uppercase",
-              marginTop: "12px",
-              letterSpacing: "0.5px",
-              textAlign: "center"
-            }}>
-              Scan / click for Documents
-            </div>
+            {/* Stacked-papers icon */}
+            <span className="hero-docs-btn__icon" aria-hidden="true">
+              <svg width="56" height="60" viewBox="0 0 56 60" fill="none">
+                <rect x="14" y="4" width="34" height="44" rx="4" fill="#ffeaa7" stroke="#1D222E" strokeWidth="2.2" transform="rotate(8 31 26)" />
+                <rect x="10" y="8" width="34" height="44" rx="4" fill="#81ecec" stroke="#1D222E" strokeWidth="2.2" transform="rotate(-4 27 30)" />
+                <path d="M8 12 a4 4 0 0 1 4 -4 h18 l10 10 v32 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z" fill="#ffffff" stroke="#1D222E" strokeWidth="2.2" strokeLinejoin="round" />
+                <path d="M30 8 v10 h10" fill="none" stroke="#1D222E" strokeWidth="2.2" strokeLinejoin="round" />
+                <line x1="14" y1="28" x2="34" y2="28" stroke="#1D222E" strokeWidth="2" strokeLinecap="round" />
+                <line x1="14" y1="35" x2="34" y2="35" stroke="#1D222E" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+                <line x1="14" y1="42" x2="26" y2="42" stroke="#1D222E" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+              </svg>
+            </span>
+            <span className="hero-docs-btn__text">
+              <span className="hero-docs-btn__title">View my docs</span>
+              <span className="hero-docs-btn__sub">Google Drive folder</span>
+            </span>
+            <span className="hero-docs-btn__cta" aria-hidden="true">Open ↗</span>
           </a>
 
           {/* Floating Mail Icon (Below QR Card) with instant Click-to-Copy interaction */}
@@ -916,6 +895,19 @@ function Hero() {
                     }}>
                       Merit Scholar &middot; B.Tech DSEB
                     </span>
+                    <span style={{
+                      background: "rgba(0, 206, 201, 0.18)", // Teal Highlighter Marker
+                      color: "#06727c",
+                      padding: "1px 6px",
+                      borderRadius: "4px",
+                      fontSize: "10px",
+                      fontWeight: "800",
+                      fontFamily: "'Outfit', sans-serif",
+                      border: "1px dashed rgba(6, 114, 124, 0.3)",
+                      whiteSpace: "nowrap"
+                    }}>
+                      CGPA 8.1 / 10
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1162,6 +1154,44 @@ function Hero() {
           100% { transform: translateX(-50%); }
         }
 
+        /* Documents button */
+        .hero-docs-btn {
+          width: 100%;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          padding: 18px 16px 16px;
+          background: #ffffff;
+          border: 2px solid #1D222E;
+          border-radius: 16px;
+          box-shadow: 4px 4px 0 #1D222E;
+          text-decoration: none;
+          color: #1D222E;
+          transform: rotate(1.5deg);
+          transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+        .hero-docs-btn:hover { transform: translateY(-3px) rotate(1.5deg); box-shadow: 6px 7px 0 #1D222E; background: #fffdf6; }
+        .hero-docs-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #FAF6EE, 0 0 0 6px #1D222E; }
+        .hero-docs-btn__icon { display: block; transition: transform .25s ease; }
+        .hero-docs-btn:hover .hero-docs-btn__icon { transform: translateY(-2px) rotate(-3deg); }
+        .hero-docs-btn__text { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+        .hero-docs-btn__title { font: 900 17px/1.15 'Outfit', sans-serif; }
+        .hero-docs-btn__sub { font: 600 11px/1.3 var(--font-mono); color: rgba(29,34,46,.7); }
+        .hero-docs-btn__cta {
+          margin-top: 2px;
+          font: 800 12px/1 'Outfit', sans-serif;
+          letter-spacing: .04em;
+          text-transform: uppercase;
+          background: #fdcb6e;
+          border: 1.8px solid #1D222E;
+          border-radius: 999px;
+          padding: 6px 14px;
+          transition: background .2s ease, color .2s ease;
+        }
+        .hero-docs-btn:hover .hero-docs-btn__cta { background: #1D222E; color: #FAF6EE; }
+
         /* Responsive Mobile Styles (Preserves Laptop View 100%) */
         @media (max-width: 768px) {
           .hero-section {
@@ -1192,12 +1222,22 @@ function Hero() {
             max-width: 320px !important;
             gap: 16px !important;
           }
-          .hero-mail-wrapper {
-            margin-top: 16px !important;
-          }
+          /* LinkedIn + mail icons are repeated in the Contact section; hide them on phones to cut scrolling */
+          .hero-mail-wrapper,
           .hero-linkedin-wrapper {
-            margin-top: 16px !important;
+            display: none !important;
           }
+          .hero-docs-btn {
+            flex-direction: row !important;
+            text-align: left;
+            padding: 12px 14px !important;
+            gap: 12px !important;
+            transform: none !important;
+          }
+          .hero-docs-btn:hover { transform: translateY(-2px) !important; }
+          .hero-docs-btn__icon svg { width: 40px; height: 43px; }
+          .hero-docs-btn__text { align-items: flex-start !important; text-align: left !important; flex: 1; }
+          .hero-docs-btn__cta { margin-top: 0 !important; }
           .hero-row2-grid {
             flex-direction: column !important;
             align-items: center !important;

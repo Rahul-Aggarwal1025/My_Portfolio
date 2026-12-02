@@ -59,10 +59,12 @@ function App() {
     return (
       <>
         <PageDecorator />
-        <ProjectPage
-          projectId={activeProject}
-          onBack={handleBack}
-        />
+        <main>
+          <ProjectPage
+            projectId={activeProject}
+            onBack={handleBack}
+          />
+        </main>
       </>
     );
   }
@@ -71,12 +73,14 @@ function App() {
     <>
       <PageDecorator />
       <Navbar />
-      <Hero />
-      <Skills />
-      <Projects onProjectOpen={handleProjectOpen} />
-      <Experience onProjectOpen={handleProjectOpen} />
-      <CreativeBridge />
-      <Contact />
+      <main>
+        <Hero />
+        <Skills />
+        <Projects onProjectOpen={handleProjectOpen} />
+        <Experience onProjectOpen={handleProjectOpen} />
+        <CreativeBridge />
+        <Contact />
+      </main>
       <Footer />
     </>
   )

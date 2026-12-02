@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clamp, sgn } from "./util";
-import { Reveal, CountUp, Head, Seg, TopBar } from "./ui";
+import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import DATA from "../../data/revision_data.json";
 import "../../styles/sentiment.css";
 import "../../styles/glucose.css";
@@ -544,7 +544,7 @@ export default function RevisionProject({ onBack }) {
         <Lead />
         <Stress />
         <Role />
-        <div className="cs-foot"><button onClick={onBack}>← Return to Homepage</button></div>
+        <Foot title="Analyst Revisions vs Earnings Surprises" onBack={onBack} />
       </div>
     </div>
   );

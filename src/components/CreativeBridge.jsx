@@ -39,20 +39,25 @@ function CreativeBridge() {
   const [isMouseOver, setIsMouseOver] = useState(false);
   const [hoveredShape, setHoveredShape] = useState(null);
 
-  /* Intersection observer for scroll-reveal */
+  /* Intersection observer for scroll-reveal, and to run the wave loop only while on screen */
+  const [inView, setInView] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setIsVisible(true);
+        setInView(entry.isIntersecting);
       },
-      { threshold: 0.12 }
+      { threshold: 0 }
     );
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, []);
 
   /* 60fps RequestAnimationFrame Loop for continuous sines flow */
+  // Paused while off screen or when the visitor prefers reduced motion (saves battery on phones)
   useEffect(() => {
+    if (!inView) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let animId;
     const loop = () => {
       setTime((t) => t + 0.025); // slow, elegant wave speed
@@ -60,7 +65,7 @@ function CreativeBridge() {
     };
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [inView]);
 
   /* Fade out construction guides after drawing completes */
   useEffect(() => {

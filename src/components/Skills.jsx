@@ -2,7 +2,7 @@
    Three-panel dashboard: IDE · Viz · Human
    Palette locked to site: #FAF6EE / #1D222E / #00cec9 / #74b9ff / #ff7675 / #ffeaa7
 ──────────────────────────────────────────────────────────────────── */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 /* ── Panel 1 data: syntax-highlighted code lines ───────────────────── */
 const codeLines = [
@@ -62,6 +62,19 @@ function IDEPanel() {
   const [currentLine, setCurrentLine] = useState(0);
   const [currentChar, setCurrentChar] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  // Only start typing once the editor scrolls into view, so visitors see it fill in
+  const panelRef = useRef(null);
+  const [hasStarted, setHasStarted] = useState(() => typeof IntersectionObserver === "undefined");
+
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el || hasStarted) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setHasStarted(true); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasStarted]);
 
   // Helper inside component: total visible characters in a line's tokens
   const getLineLen = (line) => {
@@ -96,7 +109,7 @@ function IDEPanel() {
   };
 
   useEffect(() => {
-    if (isFinished) return;
+    if (isFinished || !hasStarted) return;
 
     const line = codeLines[currentLine];
     if (!line) {
@@ -117,7 +130,7 @@ function IDEPanel() {
         } else {
           setIsFinished(true);
         }
-      }, 90);
+      }, 60);
       return () => clearTimeout(timer);
     }
 
@@ -134,13 +147,13 @@ function IDEPanel() {
           setIsFinished(true);
         }
       }
-    }, 42); // 42ms per character typing speed - extremely crisp and fluid!
+    }, 22); // 22ms per character: the whole file types out in about 4 seconds
 
     return () => clearTimeout(timer);
-  }, [currentLine, currentChar, isFinished]);
+  }, [currentLine, currentChar, isFinished, hasStarted]);
 
   return (
-    <div style={{
+    <div ref={panelRef} style={{
       flex: "1 1 320px",
       maxWidth: "400px",
       background: "#131924",
@@ -176,7 +189,7 @@ function IDEPanel() {
           marginLeft: "10px",
           fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
           fontSize: "11px",
-          color: "#4d5f6b",
+          color: "#8b9bab",
           letterSpacing: "0.3px",
         }}>skills.py</span>
         <span style={{
@@ -220,7 +233,7 @@ function IDEPanel() {
               <span style={{
                 fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
                 fontSize: "11.5px",
-                color: isActive ? "#74b9ff" : "#2d3e4e",
+                color: isActive ? "#74b9ff" : "#7d90a3",
                 width: "38px",
                 textAlign: "right",
                 paddingRight: "16px",
@@ -264,12 +277,12 @@ function IDEPanel() {
         flexShrink: 0,
       }}>
         <span style={{ fontSize: "9.5px", color: isFinished ? "#27c93f" : "#ffbd2e", fontFamily: "monospace", transition: "color 0.25s ease" }}>
-          {isFinished ? "● idle" : "▶ typing"}
+          {isFinished ? "● idle" : hasStarted ? "▶ typing" : "● ready"}
         </span>
-        <span style={{ fontSize: "9.5px", color: "#4d5f6b", fontFamily: "monospace" }}>
+        <span style={{ fontSize: "9.5px", color: "#8b9bab", fontFamily: "monospace" }}>
           Ln {isFinished ? codeLines.length : currentLine + 1}, Col {isFinished ? 1 : currentChar + 1}
         </span>
-        <span style={{ fontSize: "9.5px", color: "#4d5f6b", fontFamily: "monospace", marginLeft: "auto" }}>UTF-8</span>
+        <span style={{ fontSize: "9.5px", color: "#8b9bab", fontFamily: "monospace", marginLeft: "auto" }}>UTF-8</span>
       </div>
     </div>
   );
@@ -312,7 +325,7 @@ function SimpleListPanel() {
           fontFamily: "'Outfit', sans-serif",
           fontSize: "10px",
           fontWeight: "600",
-          color: "rgba(29,34,46,0.35)",
+          color: "rgba(29,34,46,0.7)",
         }}>skills directory</span>
       </div>
 
@@ -424,7 +437,7 @@ function SimpleListPanel() {
           fontFamily: "'Outfit', sans-serif",
           fontSize: "10px",
           fontWeight: "600",
-          color: "rgba(29,34,46,0.3)",
+          color: "rgba(29,34,46,0.7)",
           fontStyle: "italic",
         }}>directory lookup · classified by operations</span>
       </div>
@@ -467,7 +480,7 @@ function HumanPanel() {
         <span style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: "10px",
-          color: "rgba(29,34,46,0.35)",
+          color: "rgba(29,34,46,0.7)",
           fontWeight: "600",
         }}>proven, not claimed</span>
       </div>
@@ -495,7 +508,7 @@ function HumanPanel() {
           let skillColor = "#1D222E";
 
           let chipBg = "rgba(29,34,46,0.06)";
-          let chipColor = "rgba(29,34,46,0.4)";
+          let chipColor = "rgba(29,34,46,0.66)";
           let chipBorder = "1px solid rgba(29,34,46,0.12)";
           let chipTransform = "none";
 
@@ -510,7 +523,7 @@ function HumanPanel() {
               iconColor = "#ffffff";
               skillColor = "#C78685";
               chipBg = "rgba(226, 169, 168, 0.12)";
-              chipColor = "#C78685";
+              chipColor = "#9e5554";
               chipBorder = "1px solid rgba(226, 169, 168, 0.35)";
               chipTransform = "translateY(-1px)";
             } else if (i === 1) {
@@ -523,7 +536,7 @@ function HumanPanel() {
               iconColor = "#ffffff";
               skillColor = "#72A18A";
               chipBg = "rgba(163, 203, 182, 0.12)";
-              chipColor = "#72A18A";
+              chipColor = "#3f735a";
               chipBorder = "1px solid rgba(163, 203, 182, 0.35)";
               chipTransform = "scale(1.06)";
             } else if (i === 2) {
@@ -536,7 +549,7 @@ function HumanPanel() {
               iconColor = "#ffffff";
               skillColor = "#BF9C68";
               chipBg = "rgba(231, 205, 166, 0.18)";
-              chipColor = "#BF9C68";
+              chipColor = "#80602b";
               chipBorder = "1px solid rgba(231, 205, 166, 0.4)";
               chipTransform = "translateY(-2px) rotate(1deg)";
             }
@@ -594,7 +607,7 @@ function HumanPanel() {
                   fontFamily: "'Outfit', sans-serif",
                   fontSize: "12px",
                   fontWeight: "500",
-                  color: isHov ? "rgba(29,34,46,0.72)" : "rgba(29,34,46,0.52)",
+                  color: isHov ? "rgba(29,34,46,0.8)" : "rgba(29,34,46,0.68)",
                   lineHeight: 1.4,
                   marginBottom: "7px",
                   transition: "color 0.25s ease",
@@ -635,15 +648,15 @@ function HumanPanel() {
           fontFamily: "'Outfit', sans-serif",
           fontSize: "10px",
           fontWeight: "700",
-          color: "rgba(29,34,46,0.28)",
+          color: "rgba(29,34,46,0.7)",
           fontStyle: "italic",
         }}>evidence over adjectives</span>
         <span style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: "10px",
           fontWeight: "800",
-          color: "#fdcb6e",
-          background: "rgba(253,203,110,0.15)",
+          color: "#7a5a12",
+          background: "rgba(253,203,110,0.25)",
           border: "1px solid rgba(253,203,110,0.35)",
           borderRadius: "4px",
           padding: "2px 8px",
