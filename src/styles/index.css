@@ -293,3 +293,31 @@ section[id] { scroll-margin-top: 64px; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero: link from the Plaksha entry to /degree */
+.hero-degree-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+  font: 800 11.5px 'Outfit', sans-serif; color: #06727c; text-decoration: none;
+  border-bottom: 1.6px dashed rgba(6,114,124,.45); padding-bottom: 1px; transition: color .2s ease, border-color .2s ease;
+}
+.hero-degree-link span { transition: transform .2s ease; }
+.hero-degree-link:hover { color: #1D222E; border-bottom-color: #1D222E; }
+.hero-degree-link:hover span { transform: translateX(3px); }
+
+/* Skills: where a skill was learned and used */
+.skill-trail { padding: 10px 20px 14px; border-top: 1px solid rgba(29,34,46,.08); flex-shrink: 0; min-height: 44px; }
+.skill-trail__hint { font: italic 600 11px 'Outfit', sans-serif; color: rgba(29,34,46,.62); }
+.skill-trail__hint::before { content: "↖ "; font-style: normal; }
+.skill-trail.is-open { background: #FFFDF0; animation: trailIn .3s ease both; }
+.skill-trail__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.skill-trail__row + .skill-trail__row { margin-top: 8px; }
+.skill-trail__row b { font: 800 10px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: rgba(29,34,46,.6); min-width: 76px; }
+.skill-trail__row a {
+  font: 700 11.5px 'Outfit', sans-serif; color: #1D222E; text-decoration: none; background: #fff;
+  border: 1.5px solid #1D222E; border-radius: 999px; padding: 3px 9px; transition: background .2s ease, transform .15s ease;
+}
+.skill-trail__row a:hover { background: #ffeaa7; transform: translateY(-1px); }
+.skill-trail__row a.is-project { background: rgba(0,206,201,.12); }
+.skill-trail__row a.is-project:hover { background: rgba(0,206,201,.3); }
+.skill-trail__row i { font: italic 500 12px 'Outfit', sans-serif; color: rgba(29,34,46,.6); }
+@keyframes trailIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

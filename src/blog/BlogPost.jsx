@@ -5,6 +5,7 @@ import { useBlogFonts } from "./hooks";
 import { Cover } from "./covers";
 import NotesDrawer from "./NotesDrawer";
 import { pathFor } from "../projectRoutes";
+import { navigate } from "../siteNav";
 import "../styles/blog.css";
 
 // Which project page each post relates to (optional)
@@ -15,6 +16,8 @@ const RELATED_PROJECT = {
   "two-indias-of-career-growth": SENTIMENT,
   "stuck-near-the-top": SENTIMENT,
 };
+// Posts that point to another page of the site instead of a project
+const RELATED_PAGE = { "halfway-through-dseb": { href: "/degree", kicker: "The page behind this note", label: "The degree, mapped" } };
 
 const OFFSET = 120; // navbar + post bar + breathing room
 
@@ -258,6 +261,12 @@ export default function BlogPost({ slug, onOpen: openSlug, onAll, onProject }) {
               </div>
             )}
 
+            {RELATED_PAGE[slug] && (
+              <a className="bp-end__project" href={RELATED_PAGE[slug].href} onClick={(e) => go(e, () => navigate(RELATED_PAGE[slug].href))}>
+                <span>{RELATED_PAGE[slug].kicker}</span>
+                <b>{RELATED_PAGE[slug].label} →</b>
+              </a>
+            )}
             {related && (
               <a className="bp-end__project" href={pathFor(related.id)} onClick={(e) => go(e, () => onProject(related.id))}>
                 <span>The project behind this note</span>

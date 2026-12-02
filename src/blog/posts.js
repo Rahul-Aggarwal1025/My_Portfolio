@@ -11,7 +11,7 @@ import { lazy } from "react";
    4. Add /blog/<slug> to public/sitemap.xml
 ──────────────────────────────────────────────────────────────────── */
 
-export const TOPICS = ["Careers", "Layoffs", "Research craft"];
+export const TOPICS = ["Careers", "Layoffs", "Degree", "Research craft"];
 
 export const SERIES = {
   reviews: {
@@ -22,6 +22,20 @@ export const SERIES = {
 };
 
 export const POSTS = [
+  {
+    slug: "halfway-through-dseb",
+    title: "Halfway through DSEB",
+    subtitle: "What five semesters and 41 courses look like from the inside, and what they have let me build",
+    date: "2026-12-03",
+    readMins: 5,
+    topic: "Degree",
+    tags: ["Degree", "Plaksha", "Learning"],
+    accent: "#81ecec",
+    stat: { v: "41", l: "courses in five semesters and a summer" },
+    excerpt:
+      "On Founder's Day I put my degree on one screen: 41 courses, three disciplines and the threads between them. Here is that map in words, and where it has already turned into work.",
+    Body: lazy(() => import("./posts/HalfwayDSEB.jsx")),
+  },
   {
     slug: "fewer-layoffs-bigger-layoffs",
     title: "Fewer layoffs, bigger layoffs",

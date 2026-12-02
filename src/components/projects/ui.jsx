@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { CodeLink } from "../CodeLink";
 import { codeForTitle } from "../../projectLinks";
+import { PROJECT_ROUTES } from "../../projectRoutes";
+import { PROJECT_COURSES, byCode } from "../../data/courseLinks";
+import { linkTo } from "../../siteNav";
+import "../../styles/built-on.css";
 
 export function Reveal({ children, delay = 0, y = 22 }) {
   return (
@@ -59,12 +63,37 @@ export function TopBar({ title, onBack, links }) {
   );
 }
 
+/* The courses a project was built on, linking into /degree */
+function BuiltOn({ title }) {
+  const id = Object.keys(PROJECT_ROUTES).find((k) => PROJECT_ROUTES[k].title === title);
+  const p = id && PROJECT_COURSES[id];
+  if (!p) return null;
+  return (
+    <div className="built-on">
+      <div className="built-on__head">
+        <span>Built on these courses</span>
+        <a href="/degree" onClick={linkTo("/degree")}>See the whole degree →</a>
+      </div>
+      <div className="built-on__list">
+        {p.courses.map((k) => (
+          <a key={k} href={`/degree#${k}`} onClick={linkTo(`/degree#${k}`)} className={p.for === k ? "is-for" : ""}>
+            <em>{k}</em><b>{byCode[k].title}</b>{p.for === k && <i>project course</i>}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* Footer of a project page: back button plus the code link */
 export function Foot({ title, onBack }) {
   return (
+    <>
+    <BuiltOn title={title} />
     <div className="cs-foot">
       <button onClick={onBack}>← Return to Homepage</button>
       <CodeLink code={codeForTitle(title)} variant="foot" />
     </div>
+    </>
   );
 }

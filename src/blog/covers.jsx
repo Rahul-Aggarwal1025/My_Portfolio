@@ -1,5 +1,6 @@
 /* Cover art for each post: small, real-data drawings shown on cards */
 import Funnel from "./posts/Funnel";
+import { MiniMap } from "../components/DegreeStrip";
 import { LayoffsCover } from "./posts/layoffs/Charts";
 import { TCS_MONTHLY, SECTORS, LEVELS } from "./posts/reviews/data";
 
@@ -72,6 +73,7 @@ function LadderCover() {
 
 const COVERS = {
   "what-survives-the-funnel": () => <Funnel compact />,
+  "halfway-through-dseb": () => <MiniMap tall />,
   "fewer-layoffs-bigger-layoffs": () => <LayoffsCover />,
   "indias-safest-job": () => <TcsCover />,
   "two-indias-of-career-growth": () => <TwoIndiasCover />,

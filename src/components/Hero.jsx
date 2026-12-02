@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { linkTo } from "../siteNav";
 // Main photo lives in /public so index.html can preload it (it is the largest thing on first paint)
 const avatar = "/avatar.webp"
 import avatar2 from "../assets/avatar2.webp" // Standard Vite relative asset import 2
@@ -909,6 +910,9 @@ function Hero() {
                       CGPA 8.1 / 10
                     </span>
                   </div>
+                  <a href="/degree" onClick={linkTo("/degree")} className="hero-degree-link">
+                    See all 41 courses, mapped <span aria-hidden="true">→</span>
+                  </a>
                 </div>
               </div>
 

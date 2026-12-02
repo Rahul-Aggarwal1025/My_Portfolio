@@ -1,0 +1,16 @@
+/* Project pages: the courses a project was built on */
+.built-on { max-width: 980px; margin: 56px auto 0; padding: 20px 22px; background: #FFFDF0; border: 2.4px solid #1D222E; border-radius: 14px; box-shadow: 5px 5px 0 #1D222E; }
+.built-on__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.built-on__head span { font: 800 11px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(29,34,46,.62); }
+.built-on__head a { font: 800 13px 'Outfit', sans-serif; color: #06727c; text-decoration: none; border-bottom: 2px solid #00cec9; }
+.built-on__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.built-on__list a {
+  display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; text-decoration: none; color: #1D222E;
+  background: #fff; border: 2px solid #1D222E; border-radius: 10px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.built-on__list a:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 #1D222E; background: #fff8e1; }
+.built-on__list em { font: 700 11px 'JetBrains Mono', monospace; font-style: normal; color: rgba(29,34,46,.55); }
+.built-on__list b { font: 800 14.5px/1.25 'Outfit', sans-serif; }
+.built-on__list i { align-self: flex-start; margin-top: 4px; font: 800 10px 'JetBrains Mono', monospace; font-style: normal; text-transform: uppercase; letter-spacing: .08em; background: #ffeaa7; border: 1.4px solid #1D222E; border-radius: 999px; padding: 2px 7px; }
+.built-on__list a.is-for { background: #fff8e1; }
+@media (max-width: 600px) { .built-on { margin: 40px 0 0; padding: 16px; } }

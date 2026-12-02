@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, lazy, Suspense } from 'react'
+import { useState, useRef, useEffect, useEffectEvent, lazy, Suspense } from 'react'
 import Hero from './components/Hero'
 import Skills from './components/Skills'
 import Projects from './components/Projects'
@@ -6,6 +6,7 @@ import Experience from './components/Experience'
 import CreativeBridge from './components/CreativeBridge'
 import Footer from './components/Footer'
 import Contact from './components/Contact'
+import DegreeStrip from './components/DegreeStrip'
 import Navbar from './components/Navbar'
 import { ProjectPage } from './components/ProjectPage'
 import { idFromPath, pathFor, setTitle } from './projectRoutes'
@@ -15,9 +16,12 @@ import { scrollToSection } from './siteNav'
 // Blog pages are loaded on demand so the homepage stays light
 const BlogIndex = lazy(() => import('./blog/BlogIndex'))
 const BlogPost = lazy(() => import('./blog/BlogPost'))
+const DegreePage = lazy(() => import('./components/DegreePage'))
 
 // The URL decides what is shown, so every page has its own shareable link
-function routeFromPath(pathname) {
+function routeFromPath(rawPath) {
+  const pathname = rawPath.split("#")[0];
+  if (pathname.replace(/\/+$/, "") === "/degree") return { view: "degree" };
   const pid = idFromPath(pathname);
   if (pid !== null) return { view: "project", id: pid };
   const blog = blogRouteFromPath(pathname);
@@ -92,6 +96,16 @@ function App() {
 
   const handleProjectOpen = (id) => goTo(pathFor(id));
 
+  // Links inside pages (skills, project footers, the degree page) ask for a page this way
+  const onSiteNavigate = useEffectEvent((path) => {
+    if (path.startsWith("#")) handleNavigate(path); else goTo(path);
+  });
+  useEffect(() => {
+    const on = (e) => onSiteNavigate(e.detail);
+    window.addEventListener("site:navigate", on);
+    return () => window.removeEventListener("site:navigate", on);
+  }, []);
+
   const handleBack = () => {
     // Opened from the homepage: a real browser "back", so history stays tidy
     if (window.history.state?.fromHome) { window.history.back(); return; }
@@ -107,6 +121,20 @@ function App() {
       <main>
         <ProjectPage projectId={route.id} onBack={handleBack} />
       </main>
+    );
+  }
+
+  if (route.view === "degree") {
+    return (
+      <>
+        <Navbar onNavigate={handleNavigate} />
+        <main>
+          <Suspense fallback={<PageFallback />}>
+            <DegreePage />
+          </Suspense>
+        </main>
+        <Footer onNavigate={handleNavigate} />
+      </>
     );
   }
 
@@ -132,6 +160,7 @@ function App() {
       <main>
         <Hero />
         <Skills />
+        <DegreeStrip />
         <Projects onProjectOpen={handleProjectOpen} />
         <Experience onProjectOpen={handleProjectOpen} />
         <CreativeBridge />

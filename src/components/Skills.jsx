@@ -3,6 +3,9 @@
    Palette locked to site: #FAF6EE / #1D222E / #00cec9 / #74b9ff / #ff7675 / #ffeaa7
 ──────────────────────────────────────────────────────────────────── */
 import { useState, useEffect, useRef } from "react";
+import { SKILL_COURSES, SKILL_PROJECTS, byCode } from "../data/courseLinks";
+import { PROJECT_ROUTES, pathFor } from "../projectRoutes";
+import { linkTo } from "../siteNav";
 
 /* ── Panel 1 data: syntax-highlighted code lines ───────────────────── */
 const codeLines = [
@@ -291,6 +294,7 @@ function IDEPanel() {
 /* ── Panel 2: Tag Cloud ─────────────────────────────────────────────── */
 function SimpleListPanel() {
   const [hoveredIdx, setHoveredIdx] = useState(null); // format: "catIdx-skillIdx"
+  const [picked, setPicked] = useState(null); // skill name whose courses/projects are shown below
 
   return (
     <div style={{
@@ -377,7 +381,7 @@ function SimpleListPanel() {
             }}>
               {cat.skills.map((skill, skillIdx) => {
                 const key = `${catIdx}-${skillIdx}`;
-                const isHov = hoveredIdx === key;
+                const isHov = hoveredIdx === key || picked === skill;
 
                 // Color assignments per row on hover
                 let hoverColor = "#74b9ff";
@@ -399,8 +403,11 @@ function SimpleListPanel() {
                 }
 
                 return (
-                  <span
+                  <button
+                    type="button"
                     key={skillIdx}
+                    aria-pressed={picked === skill}
+                    onClick={() => setPicked(picked === skill ? null : skill)}
                     onMouseEnter={() => setHoveredIdx(key)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={{
@@ -412,14 +419,15 @@ function SimpleListPanel() {
                       border: `1px solid ${isHov ? hoverBorder : "rgba(29,34,46,0.08)"}`,
                       borderRadius: "6px",
                       padding: "4px 10px",
-                      cursor: "default",
+                      cursor: "pointer",
+                      outlineOffset: "2px",
                       transition: "all 0.2s ease",
                       transform: isHov ? "translateY(-1px)" : "none",
                       boxShadow: isHov ? "0 2px 5px rgba(29,34,46,0.03)" : "none",
                     }}
                   >
                     {skill}
-                  </span>
+                  </button>
                 );
               })}
             </div>
@@ -427,19 +435,35 @@ function SimpleListPanel() {
         ))}
       </div>
 
-      {/* Muted directory footer */}
-      <div style={{
-        padding: "10px 20px 12px",
-        borderTop: "1px solid rgba(29,34,46,0.06)",
-        flexShrink: 0,
-      }}>
-        <span style={{
-          fontFamily: "'Outfit', sans-serif",
-          fontSize: "10px",
-          fontWeight: "600",
-          color: "rgba(29,34,46,0.7)",
-          fontStyle: "italic",
-        }}>directory lookup · classified by operations</span>
+      {/* Where a skill came from: courses it was taught in, projects it was used in */}
+      <SkillTrail skill={picked} />
+    </div>
+  );
+}
+
+function SkillTrail({ skill }) {
+  if (!skill) {
+    return (
+      <div className="skill-trail">
+        <span className="skill-trail__hint">Tap a skill to see where I learned it and where I used it</span>
+      </div>
+    );
+  }
+  const courses = SKILL_COURSES[skill] || [];
+  const projects = SKILL_PROJECTS[skill] || [];
+  return (
+    <div className="skill-trail is-open" aria-live="polite">
+      <div className="skill-trail__row">
+        <b>Learned in</b>
+        {courses.length ? courses.map((k) => (
+          <a key={k} href={`/degree#${k}`} onClick={linkTo(`/degree#${k}`)} title={byCode[k].title}>{byCode[k].short}</a>
+        )) : <i>Picked up outside class</i>}
+      </div>
+      <div className="skill-trail__row">
+        <b>Used in</b>
+        {projects.length ? projects.map((id) => (
+          <a key={id} href={pathFor(id)} onClick={linkTo(pathFor(id))} className="is-project">{PROJECT_ROUTES[id].title}</a>
+        )) : <i>Coursework and side work</i>}
       </div>
     </div>
   );
