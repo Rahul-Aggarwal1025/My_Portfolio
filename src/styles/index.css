@@ -244,11 +244,8 @@ a {
   }
 }
 
-/* Custom Cursor — hide native pointer on desktop */
-body.custom-cursor-active,
-body.custom-cursor-active * {
-  cursor: none !important;
-}
+/* Sections land just below the fixed navbar when jumped to */
+section[id] { scroll-margin-top: 64px; }
 
 
 /* ─── Hero headline (who / what / call to action) ─── */
@@ -279,8 +276,9 @@ body.custom-cursor-active * {
   .nav-links a { font-size: 13px !important; }
   .nav-links a:last-child { padding: 4px 10px !important; }
 }
-@media (max-width: 340px) {
-  .nav-links a[href="#home"] { display: none !important; }
+/* Six items: drop "Home" on phones (the logo-less bar scrolls to top via Home in the footer) */
+@media (max-width: 440px) {
+  .nav-links a.nav-home { display: none !important; }
 }
 
 /* ─── Fewer floating gimmicks ─── */

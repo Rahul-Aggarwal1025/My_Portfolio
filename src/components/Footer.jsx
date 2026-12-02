@@ -1,11 +1,12 @@
 import resumePdf from "../assets/resume_rahul.pdf";
 
-function Footer() {
+function Footer({ onNavigate }) {
   const navItems = [
     { label: "Home", href: "#home" },
     { label: "Skills", href: "#skills" },
     { label: "Projects", href: "#projects" },
     { label: "Experience", href: "#experience" },
+    { label: "Blog", href: "/blog" },
   ];
 
   const socialItems = [
@@ -14,10 +15,9 @@ function Footer() {
   ];
 
   const handleNavClick = (e, href) => {
-    if (href === "#home") {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    onNavigate?.(href);
   };
 
   return (
@@ -56,8 +56,8 @@ function Footer() {
             role="link"
             tabIndex={0}
             aria-label="Back to top"
-            onKeyDown={(e) => { if (e.key === "Enter") window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onKeyDown={(e) => { if (e.key === "Enter") onNavigate?.("#home"); }}
+            onClick={() => onNavigate?.("#home")}
             style={{
               fontSize: "20px",
               fontWeight: "900",
@@ -120,7 +120,7 @@ function Footer() {
             {navItems.map((item, idx) => (
               <a
                 key={idx}
-                href={item.href}
+                href={item.href.startsWith("#") ? `/${item.href}` : item.href}
                 onClick={(e) => handleNavClick(e, item.href)}
                 style={{
                   fontSize: "13.5px",

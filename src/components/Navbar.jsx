@@ -1,18 +1,19 @@
 import resumePdf from "../assets/resume_rahul.pdf";
 
-function Navbar() {
+function Navbar({ onNavigate, current }) {
   const menuItems = [
     { label: "Home", href: "#home" },
     { label: "Skills", href: "#skills" },
     { label: "Projects", href: "#projects" },
-    { label: "Experience", href: "#experience" }
+    { label: "Experience", href: "#experience" },
+    { label: "Blog", href: "/blog" }
   ];
 
   const handleNavClick = (e, href) => {
-    if (href === "#home") {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    // Let ctrl/cmd-click open a new tab as usual
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    onNavigate?.(href);
   };
 
   return (
@@ -42,20 +43,22 @@ function Navbar() {
         {menuItems.map((item, idx) => (
           <a
             key={idx}
-            href={item.href}
+            href={item.href.startsWith("#") ? `/${item.href}` : item.href}
+            className={item.href === "/blog" ? "nav-blog" : item.href === "#home" ? "nav-home" : undefined}
+            aria-current={current === item.href ? "page" : undefined}
             onClick={(e) => handleNavClick(e, item.href)}
             style={{
               fontFamily: "'Outfit', sans-serif",
               fontSize: "15px",
               fontWeight: "600",
-              color: "#3D4350",
+              color: current === item.href ? "#06727c" : "#3D4350",
               textDecoration: "none",
               position: "relative",
               padding: "6px 0",
               transition: "color 0.2s ease"
             }}
             onMouseEnter={(e) => e.target.style.color = "#06727c"}
-            onMouseLeave={(e) => e.target.style.color = "#3D4350"}
+            onMouseLeave={(e) => e.target.style.color = current === item.href ? "#06727c" : "#3D4350"}
           >
             {item.label}
           </a>
