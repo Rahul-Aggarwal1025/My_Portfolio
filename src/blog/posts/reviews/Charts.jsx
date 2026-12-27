@@ -1,6 +1,7 @@
 /* Charts for the three AmbitionBox posts. Plain SVG + CSS, no chart library. */
 import { useMemo, useState } from "react";
 import { useInViewOnce } from "../../hooks";
+import { useCompact } from "../../../components/projects/util";
 import {
   TCS_MONTHLY, FOUR_MONTHS, IT_YEARLY, SECTORS, MOVERS, CITIES, HALF_YEAR, LEVELS, IT_SECURITY,
 } from "./data";
@@ -102,8 +103,8 @@ export function SecurityCollapse() {
           <text x={x(iMay)} y={y(4.40) - 14} textAnchor="middle" className="rv-num" fill={RED}>4.40</text>
           <text x={x(iSep) - 12} y={y(2.68) + 6} textAnchor="end" className="rv-num" fill={RED}>2.68</text>
           <text x={W - R + 10} y={y(last[1]) + 18} className="rv-end" fill={RED}>TCS {f2(last[1])}</text>
-          <text x={W - R + 10} y={y(last[2]) - 6} className="rv-end" fill={GREY}>Other IT</text>
-          <text x={W - R + 10} y={y(last[3]) + 4} className="rv-end" fill="#9ca1a8">Non-IT</text>
+          <text x={W - R + 10} y={y(last[2]) - 6} className="rv-end" fill="#565b63">Other IT</text>
+          <text x={W - R + 10} y={y(last[3]) + 4} className="rv-end" fill="#747a83">Non-IT</text>
           {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={T + ih} stroke={INK} strokeWidth="1.2" />}
           {rows.map((r, i) => (
             <rect key={r[0]} x={x(i) - iw / rows.length / 2} y={T} width={iw / rows.length} height={ih} fill="transparent" onMouseEnter={() => setHover(i)} />
@@ -154,7 +155,8 @@ export function SafetyPremium() {
   const [ref, seen] = useInViewOnce(0.3);
   const [hover, setHover] = useState(null);
   const rows = IT_YEARLY;
-  const W = 640, H = 330, L = 42, R = 70, T = 30, B = 32;
+  const c = useCompact("(max-width: 600px)");
+  const W = c ? 370 : 640, H = 330, L = c ? 32 : 42, R = c ? 42 : 70, T = 30, B = 32;
   const iw = W - L - R, ih = H - T - B;
   const lo = 3.3, hi = 4.3;
   const x = (i) => L + (i / (rows.length - 1)) * iw;
@@ -180,7 +182,7 @@ export function SafetyPremium() {
   return (
     <figure ref={ref} className={`lc rv-premium ${seen ? "is-in" : ""}`}>
       <figcaption className="lc-cap">Job-security rating, out of 5: IT employers vs all others</figcaption>
-      <div className="rv-scroll"><div className="lc-plot">
+      <div><div className="lc-plot rv-fit">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="IT employers rated job security above everyone else until 2023 and below them since" onMouseLeave={() => setHover(null)}>
           {[3.4, 3.6, 3.8, 4.0, 4.2].map((t) => (
             <g key={t}>
@@ -191,8 +193,8 @@ export function SafetyPremium() {
           {areas.map((a, i) => (
             <polygon key={i} className="rv-area" points={a.pts.map((p) => p.join(",")).join(" ")} fill={a.up ? RED : GREY} opacity={a.up ? 0.16 : 0.2} />
           ))}
-          <text x={x(4.6)} y={y(4.02)} textAnchor="middle" className="rv-area-t" fill={RED}>IT premium</text>
-          <text x={x(7.9)} y={y(3.645)} textAnchor="middle" className="rv-area-t" fill="#5f646c">IT discount</text>
+          {!c && <><text x={x(4.6)} y={y(4.02)} textAnchor="middle" className="rv-area-t" fill={RED}>IT premium</text>
+          <text x={x(8.46)} y={y(3.64)} textAnchor="middle" className="rv-area-t" fill="#4d525a">IT discount</text></>}
           <path d={line(rows.map((r, i) => [x(i), y(r[2])]))} pathLength="1" className="rv-draw" fill="none" stroke={GREY} strokeWidth="3.2" strokeLinejoin="round" />
           <path d={line(rows.map((r, i) => [x(i), y(r[1])]))} pathLength="1" className="rv-draw" fill="none" stroke={RED} strokeWidth="4" strokeLinejoin="round" />
           {rows.map((r, i) => (
@@ -231,7 +233,8 @@ export function SafetyPremium() {
 export function SectorDumbbell() {
   const [ref, seen] = useInViewOnce(0.3);
   const [hover, setHover] = useState(null);
-  const W = 760, rowH = 54, T = 46, L = 250, R = 80;
+  const c = useCompact("(max-width: 600px)");
+  const W = c ? 370 : 760, rowH = c ? 64 : 54, T = 46, L = c ? 40 : 250, R = c ? 74 : 80;
   const H = T + SECTORS.length * rowH + 30;
   const lo = 2.4, hi = 3.45;
   const x = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R);
@@ -242,7 +245,7 @@ export function SectorDumbbell() {
         <span><i className="rv-legend__hollow" />Jul 2022 – Jun 2023</span>
         <span><i className="rv-legend__solid" />Aug 2025 – Jul 2026</span>
       </div>
-      <div className="rv-scroll"><svg viewBox={`0 0 ${W} ${H}`} className="rv-svg" role="img" aria-label="IT promotions rating fell 0.36 points; other sectors moved between minus 0.12 and plus 0.02" onMouseLeave={() => setHover(null)}>
+      <div><svg viewBox={`0 0 ${W} ${H}`} className="rv-svg rv-fit" role="img" aria-label="IT promotions rating fell 0.36 points; other sectors moved between minus 0.12 and plus 0.02" onMouseLeave={() => setHover(null)}>
         {[2.4, 2.6, 2.8, 3.0, 3.2, 3.4].map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={T - 18} y2={H - 26} stroke="rgba(29,34,46,.09)" />
@@ -252,16 +255,16 @@ export function SectorDumbbell() {
         <text x={W - 6} y={T - 22} textAnchor="end" className="rv-colh">Change</text>
         {SECTORS.map((s, i) => {
           const cy = T + i * rowH + rowH / 2 - 10;
-          const c = s.hi ? RED : GREY;
+          const col = s.hi ? RED : GREY;
           const dim = hover != null && hover !== i;
           return (
             <g key={s.s} style={{ opacity: dim ? 0.25 : 1, transition: "opacity .2s" }} onMouseEnter={() => setHover(i)}>
               <rect x={0} y={cy - rowH / 2} width={W} height={rowH} fill="transparent" />
-              <text x={L - 24} y={cy + 5} textAnchor="end" className={`rv-rowl ${s.hi ? "is-hi" : ""}`}>{s.s}</text>
-              <line x1={x(s.a)} x2={x(s.b)} y1={cy} y2={cy} stroke={c} strokeWidth="7" strokeLinecap="round" opacity=".35" className="rv-grow" style={{ "--d": `${i * 90}ms` }} />
-              <circle cx={x(s.a)} cy={cy} r="8" fill="#fff" stroke={c} strokeWidth="3" />
+              <text x={c ? 0 : L - 24} y={c ? cy - 20 : cy + 5} textAnchor={c ? "start" : "end"} className={`rv-rowl ${s.hi ? "is-hi" : ""}`}>{s.s}</text>
+              <line x1={x(s.a)} x2={x(s.b)} y1={cy} y2={cy} stroke={col} strokeWidth="7" strokeLinecap="round" opacity=".35" className="rv-grow" style={{ "--d": `${i * 90}ms` }} />
+              <circle cx={x(s.a)} cy={cy} r="8" fill="#fff" stroke={col} strokeWidth="3" />
               <g className="rv-slide" style={{ "--dx": `${x(s.b) - x(s.a)}px`, "--d": `${i * 90}ms` }}>
-                <circle cx={x(s.a)} cy={cy} r="8.5" fill={c} stroke={INK} strokeWidth="1.6" />
+                <circle cx={x(s.a)} cy={cy} r="8.5" fill={col} stroke={INK} strokeWidth="1.6" />
               </g>
               <text x={x(Math.min(s.a, s.b)) - 16} y={cy + 5} textAnchor="end" className="rv-val" fill={s.hi ? RED : "#5f646c"}>{f2(s.b)}</text>
               <text x={W - 6} y={cy + 5} textAnchor="end" className={`rv-chg ${s.hi ? "is-hi" : ""}`}>{sgn(s.b - s.a)}</text>

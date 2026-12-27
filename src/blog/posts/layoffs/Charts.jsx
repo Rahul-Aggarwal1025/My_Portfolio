@@ -231,13 +231,13 @@ export function LayoffsCover() {
       {ys.map((y, i) => (
         <g key={y.y}>
           <rect x={6 + i * 52} y={150 - (y.events / maxE) * 120} width="28" height={(y.events / maxE) * 120} rx="3" fill="#ffd6cf" stroke={INK} strokeWidth="1.6" />
-          <text x={20 + i * 52} y="168" textAnchor="middle" className="lcov-t">{String(y.y).slice(2)}</text>
+          <text x={20 + i * 52} y="168" textAnchor="middle" className="lcov-t">{y.y}</text>
         </g>
       ))}
       <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={CORAL} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
       {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="4.5" fill="#fff" stroke={INK} strokeWidth="1.8" />)}
-      <text x="6" y="14" className="lcov-k"><tspan fill={CORAL}>━</tspan> avg size</text>
-      <text x="6" y="30" className="lcov-k"><tspan fill="#f3a89c">■</tspan> # layoffs</text>
+      <text x="6" y="14" className="lcov-k"><tspan fill={CORAL}>━</tspan> average size</text>
+      <text x="6" y="30" className="lcov-k"><tspan fill="#f3a89c">■</tspan> layoffs</text>
     </svg>
   );
 }

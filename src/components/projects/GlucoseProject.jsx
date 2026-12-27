@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { M, clamp } from "./util";
+import { M, clamp, useCompact } from "./util";
 import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import "../../styles/sentiment.css";
 import "../../styles/glucose.css";
@@ -47,22 +47,22 @@ function useAutoCycle(keys, ms, onUser) {
 
 /* ─── 0 · hero: the ladder ────────────────────────────────────────── */
 function Meter({ e }) {
-  const W = 420, H = 118, L = 8, R = 12, X1 = 26;
+  const W = useCompact() ? 350 : 420, H = 126, L = 8, R = 12, X1 = 26;
   const sx = v => L + clamp(v, 0, X1) / X1 * (W - L - R);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={`Mean RMSE ${e.cur[0]} against a mean-predictor baseline of ${e.base}`}>
-      {[0, 5, 10, 15, 20, 25].map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={22} y2={78} stroke="rgba(29,34,46,.08)" /><text x={sx(v)} y={94} textAnchor="middle" fontSize="10" fill="rgba(29,34,46,.5)">{v}</text></g>)}
+      {[0, 5, 10, 15, 20, 25].map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={22} y2={78} stroke="rgba(29,34,46,.08)" /><text x={sx(v)} y={97} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.76)">{v}</text></g>)}
       <rect x={sx(0)} y={34} width={sx(X1) - sx(0)} height={32} rx="8" fill="rgba(29,34,46,.05)" />
       <motion.rect x={sx(0)} y={34} height={32} rx="8" fill="#E5574F" stroke="#1D222E" strokeWidth="2" initial={false} animate={{ width: sx(e.cur[0]) - sx(0) }} transition={{ type: "spring", stiffness: 90, damping: 16 }} />
       <motion.g initial={false} animate={{ x: sx(e.base) }} transition={{ type: "spring", stiffness: 90, damping: 16 }}>
         <line x1={0} x2={0} y1={18} y2={80} stroke="#1D222E" strokeWidth="2.4" strokeDasharray="5 3" />
-        <text x={0} y={13} textAnchor="middle" fontSize="10" fontWeight="800" fill="#1D222E">MEAN-PREDICTOR {e.base}</text>
+        <text x={24} y={13} textAnchor="end" fontSize="13.5" fontWeight="600" fill="#1D222E">Mean predictor {e.base}</text>
       </motion.g>
       {e.pers != null && <motion.g initial={false} animate={{ x: sx(e.pers), opacity: 1 }}>
         <line x1={0} x2={0} y1={30} y2={70} stroke="#0E9F9A" strokeWidth="3" />
-        <text x={0} y={110} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0E9F9A">PERSISTENCE {e.pers}</text>
+        <text x={0} y={119} textAnchor="middle" fontSize="13.5" fontWeight="600" fill="#0a6460">Persistence {e.pers}</text>
       </motion.g>}
-      <text x={W - R} y={110} textAnchor="end" fontSize="9.5" fill="rgba(29,34,46,.5)">RMSE, mg/dL →</text>
+      <text x={W - R} y={119} textAnchor="end" fontSize="13" fill="rgba(29,34,46,.76)">RMSE, mg/dL →</text>
     </svg>
   );
 }
@@ -80,7 +80,7 @@ function Hero({ exp, setExp }) {
           <h1 className="cs-h1">Can a wristband read <span>glucose?</span></h1>
           <p className="cs-lede">We take the glucose monitor away <b>one input at a time</b> and measure how much forecasting skill survives on <b>new people, a new dataset and a new device</b>.</p>
           <div className="cs-authors"><b>Rahul Aggarwal</b> · data science · NIGM, a 5-person faculty-mentored team at Plaksha University</div>
-          <div style={{ marginTop: 14 }}><span className="gl-priv">● Aggregates only · no participant-level data</span></div>
+          <div style={{ marginTop: 18 }}><span className="gl-priv">● Aggregates only · no participant-level data</span></div>
         </div>
         <div className="cs-flip">
           <div className="gl-exps">
@@ -97,7 +97,7 @@ function Hero({ exp, setExp }) {
                 {e.cur[0].toFixed(2)}
               </motion.span>
             </AnimatePresence>
-            <span style={{ font: "800 13px var(--mono)" }}>mg/dL RMSE · {ratio.toFixed(2)}× baseline</span>
+            <span style={{ font: "500 16px var(--sans)" }}>mg/dL RMSE · {ratio.toFixed(2)}× baseline</span>
           </div>
           <Meter e={e} />
           <div className="gl-q">{e.q}</div>
@@ -120,7 +120,9 @@ const SYN_G = Array.from({ length: 13 }, (_, i) => Math.round(122 + 22 * Math.si
 function MergeScrubber() {
   const [i, setI] = useState(8);
   const t = i * 5;
-  const W = 680, H = 250, L = 44, R = 14, sx = m => L + m / 60 * (W - L - R);
+  const c = useCompact();
+  const W = c ? 370 : 600, H = 260, L = c ? 14 : 24, R = 14, sx = m => L + m / 60 * (W - L - R);
+  const bar = Math.min(6, (W - L - R) / 60 * 0.66);
   const gy = g => 22 + (165 - g) / 70 * 70, hy = h => 222 - (h - 55) / 40 * 80;
   const back = [1, 2, 3, 4, 5].map(k => t - 5 + k).filter(m => m >= 0 && m <= 60);
   const vals = back.map(m => SYN_HR[m]), valid = vals.filter(v => v > 0), nonwear = vals.length - valid.length;
@@ -132,36 +134,36 @@ function MergeScrubber() {
         <div className="cs-grid2">
           <div className="cs-card">
             <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Illustrative merge: heart-rate minutes before each glucose reading are used, later minutes are excluded">
-              <text x={L} y={12} fontSize="10" fontWeight="800" fill="var(--cgm)">CGM · EVERY 5 MIN</text>
-              <text x={L} y={136} fontSize="10" fontWeight="800" fill="var(--hr)">HEART RATE · EVERY MINUTE</text>
+              <text x={L} y={13} fontSize="14" fontWeight="600" fill="#b8372f">CGM, every 5 min</text>
+              <text x={L} y={122} fontSize="14" fontWeight="600" fill="#5443c9">Heart rate, every minute</text>
               <rect x={sx(t - 5)} y={128} width={sx(t) - sx(t - 5)} height={100} fill="rgba(14,159,154,.14)" stroke="#0E9F9A" strokeWidth="1.5" />
               <rect x={sx(t)} y={128} width={Math.max(0, sx(Math.min(t + 5, 60)) - sx(t))} height={100} fill="rgba(229,87,79,.08)" stroke="#E5574F" strokeDasharray="4 3" />
-              {t + 5 <= 60 && <text x={(sx(t) + sx(t + 5)) / 2} y={244} textAnchor="middle" fontSize="9" fontWeight="800" fill="#E5574F">FUTURE ✗</text>}
-              <text x={(sx(t - 5) + sx(t)) / 2} y={244} textAnchor="middle" fontSize="9" fontWeight="800" fill="#0E9F9A">USED ✓</text>
+              {t + 5 <= 60 && <text x={sx(t) + 8} y={246} fontSize="13.5" fontWeight="600" fill="#b8372f">future ✗</text>}
+              <text x={sx(t) - 8} y={246} textAnchor={t > 5 ? "end" : "middle"} fontSize="13.5" fontWeight="600" fill="#0a6460">used ✓</text>
               {SYN_HR.map((h, m) => {
                 const inB = m > t - 5 && m <= t;
-                return h ? <rect key={m} x={sx(m) - 3} y={hy(h)} width={6} height={222 - hy(h)} rx="2" fill={inB ? "#0E9F9A" : "rgba(108,92,231,.45)"} />
-                  : <text key={m} x={sx(m)} y={219} textAnchor="middle" fontSize="9" fill="#E5574F" fontWeight="800">0</text>;
+                return h ? <rect key={m} x={sx(m) - bar / 2} y={hy(h)} width={bar} height={222 - hy(h)} rx="2" fill={inB ? "#0E9F9A" : "rgba(108,92,231,.45)"} />
+                  : <text key={m} x={sx(m)} y={220} textAnchor="middle" fontSize="12" fill="#b8372f" fontWeight="700">0</text>;
               })}
               <path d={SYN_G.map((g, k) => `${k ? "L" : "M"}${sx(k * 5)},${gy(g)}`).join("")} fill="none" stroke="rgba(229,87,79,.35)" strokeWidth="2" />
               {SYN_G.map((g, k) => <circle key={k} cx={sx(k * 5)} cy={gy(g)} r={k === i ? 8 : 4.5} fill={k === i ? "#ff9f97" : "#E5574F"} stroke="#1D222E" strokeWidth={k === i ? 2.5 : 1} style={{ cursor: "pointer" }} onClick={() => setI(k)} />)}
               <line x1={sx(t)} x2={sx(t)} y1={18} y2={228} stroke="#1D222E" strokeWidth="2" />
-              <text x={sx(t)} y={H - 2} textAnchor="middle" fontSize="10" fontWeight="800" fill="#1D222E">t</text>
+              <text x={sx(t)} y={H - 12} textAnchor="middle" fontSize="14" fontWeight="700" fill="#1D222E">t</text>
             </svg>
             <input className="cs-range" type="range" min={1} max={12} value={i} onChange={ev => setI(+ev.target.value)} aria-label="Glucose reading" />
             <div className="cs-note">Illustrative signal, not participant data. The red 0 marks a non-wear minute, which is excluded rather than averaged in.</div>
           </div>
           <div className="cs-card cs-readout">
             <div className="cs-eyebrow">The merged row at t = {t} min</div>
-            <div className="cs-kv" style={{ gridTemplateColumns: "auto 1fr", fontSize: 13 }}>
+            <div className="cs-kv" style={{ gridTemplateColumns: "auto 1fr" }}>
               <span>glucose</span><b>{SYN_G[i]} mg/dL · never interpolated</b>
               <span>hr_mean_back5</span><b>{mean == null ? "blank (missing, not 0)" : mean.toFixed(1) + " bpm"}</b>
               <span>hr_coverage</span><b>{valid.length}/5 minutes</b>
               <span>non-wear minutes</span><b style={{ color: nonwear ? "#E5574F" : undefined }}>{nonwear}</b>
               <span>window</span><b>(t − 5 min, t]</b>
             </div>
-            <div className="cs-note" style={{ marginTop: 14 }}>Applied to both datasets:</div>
-            <div className="cs-kv" style={{ marginTop: 4 }}>
+            <div className="cs-note" style={{ marginTop: 22 }}>Applied to both datasets:</div>
+            <div className="cs-kv" style={{ marginTop: 8 }}>
               <span>AI-READI · Garmin</span><b>340,325 rows</b>
               <span>BIG IDEAs · Empatica</span><b>36,898 rows</b>
               <span>Merge audit</span><b>1,200 brute-force checks · 0 mismatches</b>
@@ -218,7 +220,9 @@ function Design() {
 function Results() {
   const [unit, setUnit] = useState("mg");
   const rows = Object.entries(EXPS);
-  const W = 760, L = 150, R = 30, RH = 104, T = 26, H = T + rows.length * RH + 24;
+  const c = useCompact();
+  const W = c ? 370 : 760, L = c ? 14 : 156, R = c ? 46 : 46, RH = c ? 144 : 104, T = c ? 8 : 26, H = T + rows.length * RH + 26;
+  const lift = c ? 44 : 0; // on phones the row title sits above its bars
   const X1 = unit === "mg" ? 30 : 1.6;
   const sx = v => L + clamp(v, 0, X1) / X1 * (W - L - R);
   const val = (e, v) => unit === "mg" ? v : v / e.base;
@@ -230,27 +234,27 @@ function Results() {
         right={<Seg value={unit} onChange={setUnit} options={[["mg", "mg/dL"], ["ratio", "× baseline"]]} />} />
       <Reveal>
         <div className="cs-card">
-          <div className="cs-scroll" style={{ "--minw": "520px" }}>
+          <div className="cs-scroll" style={{ "--minw": "100%" }}>
             <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="E1 8.74 and E2 3.84 mg/dL are far below their baselines; E3 20.62 is at its 20.3 baseline">
-              {ticks.map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={T - 6} y2={H - 22} stroke="rgba(29,34,46,.07)" /><text x={sx(v)} y={H - 6} textAnchor="middle" fontSize="11" fill="rgba(29,34,46,.55)">{unit === "mg" ? v : v + "×"}</text></g>)}
+              {ticks.map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={T - 6} y2={H - 22} stroke="rgba(29,34,46,.07)" /><text x={sx(v)} y={H - 6} textAnchor="middle" fontSize="12.5" fill="rgba(29,34,46,.76)">{unit === "mg" ? v : v + "×"}</text></g>)}
               {unit === "ratio" && <line x1={sx(1)} x2={sx(1)} y1={T - 10} y2={H - 22} stroke="#1D222E" strokeWidth="2.4" strokeDasharray="5 3" />}
               {rows.map(([k, e], r) => {
                 const y0 = T + r * RH;
                 return (
                   <g key={k}>
                     <rect x={4} y={y0 + 2} width={W - 8} height={RH - 8} rx="10" fill={r % 2 ? "transparent" : "rgba(29,34,46,.025)"} />
-                    <text className="sans" x={14} y={y0 + 34} fontSize="22" fontWeight="900" fill="#1D222E">{k}</text>
-                    <text className="sans" x={14} y={y0 + 54} fontSize="12.5" fontWeight="700" fill="rgba(29,34,46,.7)">{e.name}</text>
-                    <text x={14} y={y0 + 72} fontSize="10" fill="rgba(29,34,46,.5)">{e.gen.toUpperCase()} · n={e.n}</text>
-                    {unit === "mg" && <motion.line initial={false} animate={{ x1: sx(e.base), x2: sx(e.base) }} y1={y0 + 8} y2={y0 + RH - 12} stroke="#1D222E" strokeWidth="2.4" strokeDasharray="5 3" />}
-                    {unit === "mg" && e.pers != null && <line x1={sx(e.pers)} x2={sx(e.pers)} y1={y0 + 14} y2={y0 + RH - 18} stroke="#0E9F9A" strokeWidth="3" />}
+                    <text x={14} y={y0 + (c ? 26 : 32)} fontSize={c ? 18 : 21} fontWeight="800" fill="#1D222E">{k}</text>
+                    <text x={c ? 46 : 14} y={y0 + (c ? 25 : 53)} fontSize={c ? 15 : 14} fontWeight="600" fill="#1D222E">{e.name}</text>
+                    <text x={c ? 46 : 14} y={y0 + (c ? 43 : 71)} fontSize="12.5" fill="rgba(29,34,46,.76)">{e.gen}, n = {e.n}</text>
+                    {unit === "mg" && <motion.line initial={false} animate={{ x1: sx(e.base), x2: sx(e.base) }} y1={y0 + 8 + lift} y2={y0 + RH - 12} stroke="#1D222E" strokeWidth="2.4" strokeDasharray="5 3" />}
+                    {unit === "mg" && e.pers != null && <line x1={sx(e.pers)} x2={sx(e.pers)} y1={y0 + 14 + lift} y2={y0 + RH - 18} stroke="#0E9F9A" strokeWidth="3" />}
                     {MODELS.map(([mk, , col], j) => {
-                      const [m, sd] = mk === "C" ? e.cur : mk === "L" ? e.prevL : e.prevG, y = y0 + 26 + j * 24;
+                      const [m, sd] = mk === "C" ? e.cur : mk === "L" ? e.prevL : e.prevG, y = y0 + 26 + lift + j * 24;
                       return (
                         <g key={mk}>
                           <motion.line initial={false} animate={{ x1: sx(val(e, Math.max(m - sd, 0))), x2: sx(val(e, m + sd)) }} y1={y} y2={y} stroke={col} strokeWidth={mk === "C" ? 6 : 4} strokeLinecap="round" opacity=".4" />
                           <motion.circle initial={false} animate={{ cx: sx(val(e, m)) }} cy={y} r={mk === "C" ? 7.5 : 5} fill={col} stroke="#1D222E" strokeWidth={mk === "C" ? 2 : 1} />
-                          <motion.text initial={false} animate={{ x: Math.min(sx(val(e, m + sd)) + 10, W - 48) }} y={y + 4} fontSize="11" fontWeight={mk === "C" ? 800 : 600} fill={mk === "C" ? "#1D222E" : "rgba(29,34,46,.55)"}>{unit === "mg" ? m.toFixed(2) : (m / e.base).toFixed(2) + "×"}</motion.text>
+                          <motion.text initial={false} animate={{ x: Math.min(sx(val(e, m + sd)) + 10, W - 40) }} y={y + 4.5} fontSize="13" paintOrder="stroke" stroke="#fff" strokeWidth="4" fontWeight={mk === "C" ? 700 : 500} fill={mk === "C" ? "#1D222E" : "rgba(29,34,46,.76)"}>{unit === "mg" ? m.toFixed(2) : (m / e.base).toFixed(2) + "×"}</motion.text>
                         </g>
                       );
                     })}
@@ -259,8 +263,7 @@ function Results() {
               })}
             </svg>
           </div>
-          <div className="cs-scroll-hint">swipe chart →</div>
-          <div className="cs-chips" style={{ marginTop: 8 }}>
+          <div className="cs-chips" style={{ marginTop: 16 }}>
             {MODELS.map(([k, l, c]) => <span key={k} className="cs-chip" style={{ color: c, borderColor: c, cursor: "default" }}>● <span style={{ color: "#1D222E" }}>{l}</span></span>)}
             <span className="cs-chip" style={{ cursor: "default" }}>┆ Mean-predictor baseline</span>
             <span className="cs-chip" style={{ color: "#0E9F9A", borderColor: "#0E9F9A", cursor: "default" }}>| Persistence (last reading)</span>
@@ -287,7 +290,8 @@ function Robustness() {
   const D = SWEEPS[exp][kSw], e = EXPS[exp];
   const [hov, setHov] = useState(D.h);
   const hi = clamp(hov, 0, D.x.length - 1);
-  const W = 720, H = 300, L = 46, R = 20, T = 18, B = 40;
+  const c = useCompact();
+  const W = c ? 380 : 720, H = c ? 320 : 300, L = c ? 32 : 40, R = c ? 10 : 20, T = 18, B = 46;
   const all = ["L", "G", "C"].flatMap(k => D[k].map(p => p.m)).concat(D.C.map(p => p.m - p.sd), D.C.map(p => p.m + p.sd));
   const showBase = e.base < Math.max(...all) + 2;
   const lo = Math.max(0, Math.floor(Math.min(...all) - 1)), top = Math.ceil(Math.max(...all, showBase ? e.base : 0) + 1);
@@ -306,30 +310,29 @@ function Robustness() {
             <div><label>Experiment</label><br /><Seg value={exp} onChange={k => { setExp(k); const ks = Object.keys(SWEEPS[k]); const nk = ks.includes(kSw) ? kSw : ks[0]; setSw(nk); setHov(SWEEPS[k][nk].h); }} options={Object.keys(SWEEPS).map(k => [k, k])} /></div>
             <div><label>Vary</label><br /><Seg value={kSw} onChange={k => { setSw(k); setHov(SWEEPS[exp][k].h); }} options={keys.map(k => [k, SWEEP_LABEL[k]])} /></div>
             <div style={{ marginLeft: "auto", textAlign: "right" }}>
-              <div className="cs-eyebrow" style={{ justifyContent: "flex-end" }}>GRU(32) range across this sweep</div>
-              <div style={{ font: "900 28px var(--sans)" }} className="num">{range.toFixed(2)} <span style={{ font: "700 12px var(--mono)" }}>mg/dL</span></div>
+              <div style={{ font: "600 14.5px var(--sans)", color: "var(--ink3)" }}>GRU(32) range across this sweep</div>
+              <div style={{ font: "800 28px var(--sans)" }} className="num">{range.toFixed(2)} <span style={{ font: "500 15px var(--sans)" }}>mg/dL</span></div>
             </div>
           </div>
-          <div className="cs-scroll" style={{ "--minw": "520px" }}>
+          <div className="cs-scroll" style={{ "--minw": "100%" }}>
             <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={`${exp} ${SWEEP_LABEL[kSw]} sweep`} onMouseLeave={() => setHov(D.h)}>
-              {ticks.map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="rgba(29,34,46,.07)" /><text x={L - 8} y={sy(v) + 4} textAnchor="end" fontSize="11" fill="rgba(29,34,46,.55)">{v}</text></g>)}
-              {showBase && <g><line x1={L} x2={W - R} y1={sy(e.base)} y2={sy(e.base)} stroke="#1D222E" strokeWidth="2" strokeDasharray="6 4" /><text x={W - R} y={sy(e.base) - 6} textAnchor="end" fontSize="10" fontWeight="800" fill="#1D222E">MEAN-PREDICTOR BASELINE {e.base}</text></g>}
-              <rect x={sx(D.h) - 22} y={T} width={44} height={H - T - B} fill="rgba(255,159,151,.18)" rx="6" />
-              <text x={sx(D.h)} y={T + 12} textAnchor="middle" fontSize="9" fontWeight="800" fill="#E5574F">HEADLINE</text>
+              {ticks.map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="rgba(29,34,46,.07)" /><text x={L - 8} y={sy(v) + 4} textAnchor="end" fontSize="12.5" fill="rgba(29,34,46,.76)">{v}</text></g>)}
+              {showBase && <g><line x1={L} x2={W - R} y1={sy(e.base)} y2={sy(e.base)} stroke="#1D222E" strokeWidth="2" strokeDasharray="6 4" /><text x={W - R} y={sy(e.base) + 18} textAnchor="end" fontSize="12.5" fontWeight="600" fill="#1D222E" paintOrder="stroke" stroke="#fff" strokeWidth="4">Mean-predictor baseline {e.base}</text></g>}
+              <rect x={sx(D.h) - 26} y={T} width={52} height={H - T - B} fill="rgba(255,159,151,.18)" rx="6" />
+              <text x={sx(D.h)} y={T + 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#b8372f">Headline</text>
               <motion.path key={exp + kSw + "b"} d={band} fill="rgba(229,87,79,.10)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} />
               {MODELS.map(([k, , col]) => <motion.path key={exp + kSw + k} d={line(k)} fill="none" stroke={col} strokeWidth={k === "C" ? 3.2 : 2} strokeDasharray={k === "L" ? "5 4" : ""} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8 }} />)}
               {MODELS.map(([k, , col]) => D[k].map((p, i) => <circle key={k + i} cx={sx(i)} cy={sy(p.m)} r={k === "C" ? (i === hi ? 7 : 5) : 3.5} fill={col} stroke="#1D222E" strokeWidth={k === "C" ? 1.5 : 0.8} />))}
               {D.x.map((x, i) => <g key={i} onMouseEnter={() => setHov(i)} onClick={() => setHov(i)} style={{ cursor: "pointer" }}>
                 <rect x={sx(i) - 26} y={T} width={52} height={H - T - 14} fill="transparent" />
-                <text x={sx(i)} y={H - 18} textAnchor="middle" fontSize="12" fontWeight={i === hi ? 800 : 500} fill="#1D222E">{x}</text>
+                <text x={sx(i)} y={H - 26} textAnchor="middle" fontSize="13" fontWeight={i === hi ? 700 : 500} fill="#1D222E">{x}</text>
               </g>)}
-              <text x={W - R} y={H - 2} textAnchor="end" fontSize="10" fontWeight="700" fill="rgba(29,34,46,.55)">{D.unit.toUpperCase()} →</text>
+              <text x={W - R} y={H - 5} textAnchor="end" fontSize="12.5" fontWeight="500" fill="rgba(29,34,46,.84)">{D.unit.charAt(0).toUpperCase() + D.unit.slice(1)} →</text>
             </svg>
           </div>
-          <div className="cs-scroll-hint">swipe chart →</div>
-          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", alignItems: "baseline", marginTop: 6 }}>
-            <span style={{ font: "800 13px var(--mono)" }}>{D.x[hi]}{kSw === "history" ? " min" : kSw === "cohort" ? " subjects" : ""}</span>
-            {MODELS.map(([k, l, col]) => <span key={k} style={{ font: "700 13px var(--sans)" }}><span style={{ color: col }}>●</span> {l} <b className="num">{D[k][hi].m.toFixed(2)}</b> <span style={{ color: "rgba(29,34,46,.5)" }}>± {D[k][hi].sd.toFixed(2)}</span></span>)}
+          <div style={{ display: "flex", gap: "8px 22px", flexWrap: "wrap", alignItems: "baseline", marginTop: 14 }}>
+            <span style={{ font: "700 15.5px var(--sans)" }}>{D.x[hi]}{kSw === "history" ? " min" : kSw === "cohort" ? " subjects" : ""}</span>
+            {MODELS.map(([k, l, col]) => <span key={k} style={{ font: "400 15.5px var(--sans)" }}><span style={{ color: col }}>●</span> {l} <b className="num">{D[k][hi].m.toFixed(2)}</b> <span style={{ color: "var(--ink3)" }}>± {D[k][hi].sd.toFixed(2)}</span></span>)}
           </div>
           {D.note && <div className="cs-note">{D.note}</div>}
         </div>
@@ -370,15 +373,15 @@ function Rebuild() {
           <div className="cs-card" style={{ height: "100%" }}>
             <div className="cs-eyebrow">Does it reproduce? SD of RMSE</div>
             {Object.entries(EXPS).map(([k, e]) => (
-              <div key={k} style={{ marginTop: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", font: "800 13px var(--sans)" }}><span>{k} · {e.name}</span></div>
+              <div key={k} style={{ marginTop: 18 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", font: "600 15.5px var(--sans)" }}><span>{k} · {e.name}</span></div>
                 {[["Between 3 retrainings", e.seed, "#0E9F9A"], ["Between subjects", e.cur[1], "#E5574F"]].map(([l, v, c]) => (
-                  <div key={l} style={{ display: "grid", gridTemplateColumns: "150px 1fr 40px", gap: 8, alignItems: "center", marginTop: 5, font: "600 12px var(--sans)", color: "rgba(29,34,46,.7)" }}>
+                  <div key={l} style={{ display: "grid", gridTemplateColumns: "156px 1fr 44px", gap: 10, alignItems: "center", marginTop: 7, font: "400 15px var(--sans)", color: "var(--ink2)" }}>
                     <span>{l}</span>
                     <span style={{ height: 12, background: "rgba(29,34,46,.06)", borderRadius: 6, position: "relative", overflow: "hidden" }}>
                       <motion.span style={{ position: "absolute", left: 0, top: 0, bottom: 0, background: c, borderRadius: 6 }} initial={{ width: 0 }} whileInView={{ width: `${v / 6.5 * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} />
                     </span>
-                    <b className="num" style={{ font: "800 12px var(--mono)", textAlign: "right", color: "#1D222E" }}>{v.toFixed(2)}</b>
+                    <b className="num" style={{ font: "600 15px var(--sans)", textAlign: "right", color: "#1D222E" }}>{v.toFixed(2)}</b>
                   </div>
                 ))}
               </div>
@@ -413,7 +416,7 @@ function NextStep() {
             <svg viewBox="0 0 360 90" className="cs-svg" role="img" aria-label="Two readings per 100 seconds">
               <line x1="10" x2="350" y1="60" y2="60" stroke="rgba(29,34,46,.2)" strokeWidth="2" />
               {[90, 270].map(x => <motion.circle key={x} cx={x} cy={60} r="9" fill="#6c5ce7" stroke="#1D222E" strokeWidth="2" initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} />)}
-              <text x="10" y="86" fontSize="10" fill="rgba(29,34,46,.5)">0 s</text><text x="350" y="86" textAnchor="end" fontSize="10" fill="rgba(29,34,46,.5)">100 s</text>
+              <text x="10" y="87" fontSize="12.5" fill="rgba(29,34,46,.76)">0 s</text><text x="350" y="87" textAnchor="end" fontSize="12.5" fill="rgba(29,34,46,.76)">100 s</text>
             </svg>
             <div className="gl-big num">≈ 2</div>
             <div className="cs-note" style={{ marginTop: 4 }}>readings per 100 s · no heart-rate reference</div>
@@ -430,7 +433,7 @@ function NextStep() {
         <div className="cs-card soft" style={{ marginTop: 16, display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
           <div><div className="gl-big num">25</div><div className="cs-note" style={{ marginTop: 2 }}>subjects proposed</div></div>
           <div><div className="gl-big num">≈10 h</div><div className="cs-note" style={{ marginTop: 2 }}>each, over 3 days</div></div>
-          <div style={{ flex: 1, minWidth: 240, font: "600 14px/1.5 var(--sans)", color: "rgba(29,34,46,.7)" }}>
+          <div style={{ flex: 1, minWidth: 240, font: "400 16px/1.55 var(--sans)", color: "var(--ink2)" }}>
             Arduino-based arm-strap device, CGM as the glucose reference. Comparing 40 s and 100 s windows is still open. <b style={{ color: "#1D222E" }}>Proposed, not yet run, and not clinically validated.</b>
           </div>
         </div>

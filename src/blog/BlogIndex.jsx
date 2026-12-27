@@ -46,7 +46,6 @@ export default function BlogIndex({ onOpen }) {
   const all = useMemo(() => sortedPosts(), []);
   const newest = all[0];
   const totalMins = all.reduce((s, p) => s + p.readMins, 0);
-  const counts = useMemo(() => Object.fromEntries(TOPICS.map((t) => [t, all.filter((p) => p.topic === t).length])), [all]);
 
   const shown = useMemo(() => {
     let list = all.filter((p) => (topic === "All" || p.topic === topic) && matches(p, q));
@@ -71,8 +70,8 @@ export default function BlogIndex({ onOpen }) {
       <header className="bx-mast">
         <div className="bx-mast__rule">
           <span><i className="bx-mast__dot" />Personal blog</span>
-          <span className="bx-mast__mid">data · research · work in India</span>
-          <span>Issue {issueOf(newest.slug)} · {formatDate(newest.date)}</span>
+          <span className="bx-mast__mid">Data · research · work in India</span>
+          <span>Issue {issueOf(newest.slug)}</span>
         </div>
 
         <div className="bx-mast__grid">
@@ -94,23 +93,20 @@ export default function BlogIndex({ onOpen }) {
             </p>
           </div>
 
-          <aside className="bx-ledger" aria-label="Blog at a glance">
-            <div className="bx-ledger__nums">
-              <div><b>{all.length}</b><span>notes</span></div>
-              <div><b>{totalMins}</b><span>min of reading</span></div>
-              <div><b>{Object.keys(SERIES).length}</b><span>series</span></div>
-            </div>
-            <a className="bx-ledger__latest" href={`/blog/${newest.slug}`} onClick={(e) => open(e, newest.slug)} style={{ "--accent": newest.accent }}>
-              <i>Latest</i>
+          <aside className="bx-ledger" aria-label="Latest note">
+            <a className="bx-ledger__latest" href={`/blog/${newest.slug}`} onClick={(e) => open(e, newest.slug)}>
+              <i>Latest note</i>
               <b>{newest.title}</b>
-              <span aria-hidden="true">→</span>
+              <span>{formatDate(newest.date)} · {newest.readMins} min read</span>
+              <em aria-hidden="true">→</em>
             </a>
+            <p className="bx-ledger__sum">{all.length} notes so far, {totalMins} minutes in all</p>
           </aside>
         </div>
       </header>
 
-      {/* ── Series ── */}
-      {!filtering && Object.entries(SERIES).map(([key, s]) => {
+      {/* ── Series ── (stays put while filtering, so the page doesn't jump) */}
+      {Object.entries(SERIES).map(([key, s]) => {
         const parts = seriesPosts(key);
         const method = s.method && postBySlug(s.method);
         return (
@@ -130,9 +126,8 @@ export default function BlogIndex({ onOpen }) {
                 <li key={p.slug} style={{ "--accent": p.accent, "--d": `${i * 110}ms` }}>
                   <a href={`/blog/${p.slug}`} onClick={(e) => open(e, p.slug)}>
                     <span className="bx-series__no">Part {p.part}</span>
-                    <b className="bx-series__stat">{p.stat.v}</b>
                     <span className="bx-series__title">{p.title}</span>
-                    <span className="bx-series__mins">{p.readMins} min →</span>
+                    <span className="bx-series__mins">{p.readMins} min read →</span>
                   </a>
                 </li>
               ))}
@@ -143,16 +138,20 @@ export default function BlogIndex({ onOpen }) {
 
       {/* ── Controls ── */}
       <div className="bx-bar" role="search">
+        <div className="bx-bar__head">
+          <h2>All notes</h2>
+          <p className="bx-count" aria-live="polite">
+            {filtering ? <>Showing <b>{shown.length}</b> of {all.length}{topic !== "All" && <> in <b>{topic}</b></>}{q.trim() && <> matching “<b>{q.trim()}</b>”</>} · <button onClick={reset}>clear</button></> : <>{all.length} notes, {SORTS.find(([k]) => k === sort)[1].toLowerCase()} first</>}
+          </p>
+        </div>
         <label className="bx-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-          <input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes, topics, companies…" aria-label="Search notes" />
+          <input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes" aria-label="Search notes" />
           {q ? <button className="bx-search__x" onClick={() => setQ("")} aria-label="Clear search">×</button> : <kbd aria-hidden="true">/</kbd>}
         </label>
         <div className="bx-chips" role="tablist" aria-label="Filter by topic">
           {["All", ...TOPICS].map((t) => (
-            <button key={t} role="tab" aria-selected={topic === t} className={topic === t ? "on" : ""} onClick={() => setTopic(t)}>
-              {t}<i>{t === "All" ? all.length : counts[t]}</i>
-            </button>
+            <button key={t} role="tab" aria-selected={topic === t} className={topic === t ? "on" : ""} onClick={() => setTopic(t)}>{t}</button>
           ))}
         </div>
         <div className="bx-tools">
@@ -160,21 +159,11 @@ export default function BlogIndex({ onOpen }) {
             {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
           <div className="lc-seg bx-view" role="group" aria-label="Layout">
-            <button className={view === "cards" ? "on" : ""} aria-pressed={view === "cards"} onClick={() => setView("cards")} title="Cards">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5" /><rect x="11" y="2" width="7" height="7" rx="1.5" /><rect x="2" y="11" width="7" height="7" rx="1.5" /><rect x="11" y="11" width="7" height="7" rx="1.5" /></svg>
-              <span className="sr">Cards</span>
-            </button>
-            <button className={view === "index" ? "on" : ""} aria-pressed={view === "index"} onClick={() => setView("index")} title="Index">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" /></svg>
-              <span className="sr">Index</span>
-            </button>
+            <button className={view === "cards" ? "on" : ""} aria-pressed={view === "cards"} onClick={() => setView("cards")}>Cards</button>
+            <button className={view === "index" ? "on" : ""} aria-pressed={view === "index"} onClick={() => setView("index")}>List</button>
           </div>
         </div>
       </div>
-
-      <p className="bx-count" aria-live="polite">
-        {filtering ? <>Showing <b>{shown.length}</b> of {all.length} notes{topic !== "All" && <> in <b>{topic}</b></>}{q.trim() && <> matching “<b>{q.trim()}</b>”</>} · <button onClick={reset}>clear</button></> : <>All <b>{all.length}</b> notes, {SORTS.find(([k]) => k === sort)[1].toLowerCase()} first</>}
-      </p>
 
       {/* ── Notes ── */}
       {shown.length === 0 ? (
@@ -187,21 +176,19 @@ export default function BlogIndex({ onOpen }) {
           {shown.map((p, i) => (
             <li key={p.slug} style={{ "--accent": p.accent, "--d": `${Math.min(i, 8) * 70}ms` }}>
               <a className="bx-card" href={`/blog/${p.slug}`} onClick={(e) => open(e, p.slug)}>
-                <div className="bx-card__cover" aria-hidden="true">
-                  <Cover slug={p.slug} />
-                  <span className="bx-card__stat"><b>{p.stat.v}</b><i>{p.stat.l}</i></span>
+                <div className="bx-card__cover">
+                  <div className="bx-card__art" aria-hidden="true"><Cover slug={p.slug} /></div>
+                  <p className="bx-card__stat"><b>{p.stat.v}</b><span>{p.stat.l}</span></p>
                 </div>
                 <div className="bx-card__body">
-                  <div className="bx-card__meta">
-                    <span className="bx-card__no">No. {issueOf(p.slug)}</span>
+                  <p className="bx-card__topic">
+                    {p.topic}{p.series && <> · Part {p.part} of {seriesPosts(p.series).length}</>}
                     {p === newest && <span className="bx-card__new">New</span>}
-                    <span className="bx-card__date">{formatDate(p.date)} · {p.readMins} min</span>
-                  </div>
+                  </p>
                   <h3 className="bx-card__title">{p.title}</h3>
-                  <p className="bx-card__ex">{p.excerpt}</p>
+                  <p className="bx-card__ex">{p.subtitle}.</p>
                   <div className="bx-card__foot">
-                    <span className="bx-card__topic">{p.topic}</span>
-                    {p.series && <span className="bx-card__part">Part {p.part} of {seriesPosts(p.series).length}</span>}
+                    <span>{formatDate(p.date)} · {p.readMins} min read</span>
                     <span className="bx-card__go" aria-hidden="true">→</span>
                   </div>
                 </div>
@@ -217,11 +204,9 @@ export default function BlogIndex({ onOpen }) {
                 <span className="bx-index__no">{issueOf(p.slug)}</span>
                 <span className="bx-index__main">
                   <b>{p.title}</b>
-                  <i>{p.subtitle}</i>
+                  <i>{p.subtitle}.</i>
                 </span>
-                <span className="bx-index__stat"><b>{p.stat.v}</b></span>
-                <span className="bx-index__topic">{p.topic}{p.series ? ` · Part ${p.part}` : ""}</span>
-                <span className="bx-index__date">{formatDate(p.date)}<br />{p.readMins} min</span>
+                <span className="bx-index__meta"><b>{p.topic}</b><span>{formatDate(p.date)} · {p.readMins} min</span></span>
                 <span className="archive__arrow" aria-hidden="true">→</span>
               </a>
             </li>

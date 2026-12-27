@@ -10,7 +10,7 @@ const RED = "#d63031";
 function TcsCover() {
   const rows = TCS_MONTHLY;
   const x = (i) => 12 + (i / (rows.length - 1)) * 276;
-  const y = (v) => 18 + (1 - (v - 2.5) / 2.2) * 140;
+  const y = (v) => 22 + (1 - (v - 2.5) / 2.2) * 140;
   const d = (k) => rows.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join(" ");
   const iSep = rows.findIndex((r) => r[0] === "2025-09");
   return (
@@ -66,7 +66,7 @@ function LadderCover() {
           </g>
         );
       })}
-      <text x={96 + (0.45 / 0.5) * 190 - 4} y="12" textAnchor="end" className="cov-t" fill={RED}>top rung −0.45</text>
+      <text x={96 + (0.45 / 0.5) * 190 - 4} y="11" textAnchor="end" className="cov-t" fill={RED}>top rung −0.45</text>
     </svg>
   );
 }

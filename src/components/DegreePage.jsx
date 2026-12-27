@@ -44,7 +44,7 @@ function Venn({ onOpen, lit }) {
     const [ax, ay] = anchors[r];
     list.forEach((c, k) => {
       let x, y;
-      if (labelled.has(r)) { x = ax - 46; y = ay - ((list.length - 1) * 30) / 2 + k * 30; }
+      if (labelled.has(r)) { x = ax - 52; y = ay - ((list.length - 1) * 30) / 2 + k * 30; }
       else { const rad = 19 * Math.sqrt(k), th = k * 2.39996; x = ax + rad * Math.cos(th); y = ay + rad * Math.sin(th); }
       dots.push({ c, x, y, label: labelled.has(r) });
     });
@@ -58,8 +58,8 @@ function Venn({ onOpen, lit }) {
           <text x={o.tx} y={o.ty + 20} textAnchor={o.anchor} className="dg-venn__q">{o.q}</text>
         </g>
       ))}
-      <text x="228" y="296" textAnchor="middle" className="dg-venn__n">{groups.ds.length} courses: programming,</text>
-      <text x="228" y="312" textAnchor="middle" className="dg-venn__n">maths, statistics, AI</text>
+      <text x="222" y="298" textAnchor="middle" className="dg-venn__n">{groups.ds.length} courses: programming,</text>
+      <text x="222" y="316" textAnchor="middle" className="dg-venn__n">maths, statistics, AI</text>
       {dots.map(({ c, x, y, label }) => {
         const dim = lit && !lit.has(c.code);
         return (
@@ -81,8 +81,8 @@ function LineMap({ onOpen, lit, hover, setHover }) {
   const tot = colW.reduce((a, b) => a + b, 0);
   let acc = x0;
   const colX = colW.map((w) => { const s = acc; acc += ((W - x0) * w) / tot; return [s, acc]; });
-  const laneY = (i) => 66 + i * 64;
-  const H = laneY(LANES.length - 1) + 56;
+  const laneY = (i) => 66 + i * 76;
+  const H = laneY(LANES.length - 1) + 64;
   const POS = {};
   LANES.forEach((L, li) => SEMS.forEach((s, si) => {
     const list = C.filter((c) => c.lane === L.id && c.sem === s.id);
@@ -139,7 +139,7 @@ function LineMap({ onOpen, lit, hover, setHover }) {
             onClick={() => onOpen(c.code)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(c.code); } }}>
             <circle cx={p.x} cy={p.y} r="22" fill="transparent" />
             <circle cx={p.x} cy={p.y} r="10" className="dg-stop__c" />
-            {label(c).map((ln, i) => <text key={i} x={p.x} y={p.y + 28 + i * 13.5} textAnchor="middle" className="dg-stop__t">{ln}</text>)}
+            {label(c).map((ln, i) => <text key={i} x={p.x} y={p.y + 29 + i * 17} textAnchor="middle" className="dg-stop__t">{ln}</text>)}
           </g>
         );
       })}

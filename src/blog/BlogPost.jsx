@@ -184,16 +184,6 @@ export default function BlogPost({ slug, onOpen: openSlug, onAll, onProject }) {
             </ol>
             <div className="bp-rail__meter" aria-hidden="true"><span style={{ height: `${progress * 100}%` }} /></div>
             <span className="bp-rail__left">{Math.max(0, Math.ceil(post.readMins * (1 - progress)))} min left</span>
-            {series && (
-              <div className="bp-rail__series">
-                <b>{series.title}</b>
-                {series.parts.map((p) => (
-                  <a key={p.slug} href={`/blog/${p.slug}`} className={p.slug === slug ? "on" : ""} onClick={(e) => go(e, () => onOpen(p.slug))} style={{ "--accent": p.accent }}>
-                    <em>{p.part}</em>{p.title}
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
         </aside>
 

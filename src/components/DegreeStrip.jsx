@@ -9,7 +9,7 @@ const LANE_C = { ilgc: "#00cec9", code: "#74b9ff", maths: "#55efc4", ai: "#6c5ce
 export function MiniMap({ tall = false }) {
   const { courses: C, sems: S, lanes: L } = DSEB;
   const W = 560, x0 = 8, colW = (W - x0 - 8) / S.length;
-  const y = (i) => 12 + i * (tall ? 22 : 15);
+  const y = (i) => 12 + i * (tall ? 40 : 15);
   const pos = {};
   L.forEach((l, li) => S.forEach((s, si) => {
     const list = C.filter((c) => c.lane === l.id && c.sem === s.id);
@@ -21,8 +21,8 @@ export function MiniMap({ tall = false }) {
         const pts = C.filter((c) => c.lane === l.id).map((c) => pos[c.code]).sort((a, b) => a[0] - b[0]);
         return (
           <g key={l.id}>
-            {pts.length > 1 && <path d={"M" + pts.map((p) => p.join(" ")).join(" L")} stroke={LANE_C[l.id]} strokeWidth="4" fill="none" strokeLinecap="round" />}
-            {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3.6" fill="#fff" stroke="#1D222E" strokeWidth="1.6" />)}
+            {pts.length > 1 && <path d={"M" + pts.map((p) => p.join(" ")).join(" L")} stroke={LANE_C[l.id]} strokeWidth={tall ? 7 : 4} fill="none" strokeLinecap="round" />}
+            {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={tall ? 7 : 3.6} fill="#fff" stroke="#1D222E" strokeWidth={tall ? 3 : 1.6} />)}
           </g>
         );
       })}

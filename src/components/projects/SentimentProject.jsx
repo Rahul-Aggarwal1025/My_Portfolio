@@ -76,7 +76,7 @@ function changeColor(c) { if (c == null) return null; return c <= 0 ? mix(CREAM,
 /* ─── 0 · hero ────────────────────────────────────────────────────── */
 function Arrow({ up, color }) {
   return (
-    <motion.g animate={{ rotate: up ? 0 : 180 }} transition={{ type: "spring", stiffness: 140, damping: 14 }} style={{ originX: "0px", originY: "0px" }}>
+    <motion.g animate={{ rotate: up ? 0 : 180 }} transition={{ type: "spring", stiffness: 140, damping: 14 }} style={{ originX: 0.5, originY: 0.5 }}>
       <path d="M0,-30 L18,-6 L7,-6 L7,30 L-7,30 L-7,-6 L-18,-6 Z" fill={color} stroke="#1D222E" strokeWidth="2.5" strokeLinejoin="round" />
     </motion.g>
   );
@@ -110,8 +110,8 @@ function Hero() {
             <rect x="182" y="10" width="150" height="150" rx="12" fill="#DDF3F1" stroke="rgba(29,34,46,.2)" />
             <g transform="translate(83,78)"><Arrow up={!IN} color={IN ? "#E5574F" : "#0E9F9A"} /></g>
             <g transform="translate(257,78)"><Arrow up color="#0E9F9A" /></g>
-            <text x="83" y="140" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D222E">{IN ? "WORK-LIFE BALANCE" : "EMPLOYEE RATING"}</text>
-            <text x="257" y="140" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D222E">NEXT-QTR RETURN</text>
+            <text x="83" y="142" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#1D222E">{IN ? "Work-life balance" : "Employee rating"}</text>
+            <text x="257" y="142" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#1D222E">Next-quarter return</text>
             <text x="170" y="84" textAnchor="middle" fontSize="20" fontWeight="900" fill="#1D222E">→</text>
           </svg>
           <AnimatePresence mode="wait">
@@ -136,7 +136,8 @@ function Hero() {
 /* ─── 1 · slider ──────────────────────────────────────────────────── */
 function SignalSlider() {
   const [x, setX] = useState(-SD);
-  const W = 560, H = 290, L = 46, R = 14, T = 16, B = 34, X0 = -0.8, X1 = 0.8, Y0 = -3.4, Y1 = 3.4;
+  const c = useCompact();
+  const W = c ? 370 : 560, H = 300, L = c ? 40 : 48, R = 14, T = 16, B = 48, X0 = -0.8, X1 = 0.8, Y0 = -3.4, Y1 = 3.4;
   const sx = v => L + (v - X0) / (X1 - X0) * (W - L - R), sy = v => T + (Y1 - v) / (Y1 - Y0) * (H - T - B);
   const yhat = BETA * x, ci = 1.96 * SE * Math.abs(x);
   const band = [];
@@ -152,11 +153,11 @@ function SignalSlider() {
           <div className="cs-card">
             <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Predicted next-quarter excess return falls as the change in work-life balance rises; slope −3.11">
               <rect x={sx(-SD)} y={T} width={sx(SD) - sx(-SD)} height={H - T - B} fill="rgba(253,203,110,.22)" />
-              <text x={sx(0)} y={T + 12} textAnchor="middle" fontSize="9.5" fill="rgba(29,34,46,.55)" fontWeight="700">±1 SD · TYPICAL QUARTER</text>
-              {[-3, -2, -1, 0, 1, 2, 3].map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.4)"} /><text x={L - 8} y={sy(v) + 3.5} textAnchor="end" fontSize="10" fill="rgba(29,34,46,.55)">{v > 0 ? "+" : v < 0 ? M : ""}{Math.abs(v)}</text></g>)}
-              {[-0.8, -0.4, 0, 0.4, 0.8].map(v => <text key={v} x={sx(v)} y={H - 14} textAnchor="middle" fontSize="10" fill="rgba(29,34,46,.55)">{v > 0 ? "+" : v < 0 ? M : ""}{Math.abs(v).toFixed(1)}</text>)}
-              <text x={W - R} y={H - 1} textAnchor="end" fontSize="9.5" fontWeight="700" fill="rgba(29,34,46,.6)">ΔWLB IN t−1 (RATING POINTS) →</text>
-              <text x={6} y={T + 4} fontSize="9.5" fontWeight="700" fill="rgba(29,34,46,.6)" transform={`rotate(-90 6 ${T + 4})`} textAnchor="end">EXCESS RETURN IN t (pp)</text>
+              <text x={sx(0)} y={T + 16} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.84)" fontWeight="600">{c ? "±1 SD" : "±1 SD, a typical quarter"}</text>
+              {[-3, -2, -1, 0, 1, 2, 3].map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.4)"} /><text x={L - 8} y={sy(v) + 4.5} textAnchor="end" fontSize="13" fill="rgba(29,34,46,.76)">{v > 0 ? "+" : v < 0 ? M : ""}{Math.abs(v)}</text></g>)}
+              {[-0.8, -0.4, 0, 0.4, 0.8].map(v => <text key={v} x={sx(v)} y={H - 28} textAnchor={v === 0.8 ? "end" : v === -0.8 ? "start" : "middle"} fontSize="13" fill="rgba(29,34,46,.76)">{v > 0 ? "+" : v < 0 ? M : ""}{Math.abs(v).toFixed(1)}</text>)}
+              <text x={W - R} y={H - 6} textAnchor="end" fontSize="13" fontWeight="500" fill="rgba(29,34,46,.84)">Change in rating last quarter, points →</text>
+              <text x={10} y={T} fontSize="13" fontWeight="500" fill="rgba(29,34,46,.84)" transform={`rotate(-90 10 ${T})`} textAnchor="end">Excess return next quarter, pp</text>
               <clipPath id="cs-clip-sl"><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath>
               <path d={bandPath} fill="rgba(229,87,79,.13)" clipPath="url(#cs-clip-sl)" />
               <line x1={sx(X0)} y1={sy(BETA * X0)} x2={sx(X1)} y2={sy(BETA * X1)} stroke="#1D222E" strokeWidth="2.6" strokeLinecap="round" />
@@ -166,7 +167,7 @@ function SignalSlider() {
             </svg>
             <input className="cs-range" type="range" min={-0.8} max={0.8} step={0.01} value={x} onChange={e => setX(+e.target.value)} aria-label="Change in work-life balance rating" />
             <div className="cs-ticks"><span>← WLB worsens</span><span>WLB improves →</span></div>
-            <div className="cs-chips" style={{ marginTop: 10 }}>
+            <div className="cs-chips" style={{ marginTop: 14 }}>
               {[["−1 SD", -SD], ["0", 0], ["+1 SD", SD], ["−0.5 pt", -0.5]].map(([l, v]) => <button key={l} className={`cs-chip ${Math.abs(x - v) < 0.005 ? "on" : ""}`} onClick={() => setX(v)}>{l}</button>)}
             </div>
           </div>
@@ -191,7 +192,8 @@ function SignalSlider() {
 function Portfolios() {
   const [k, setK] = useState("ew5");
   const P = PORT[k], n = P.v.length;
-  const W = 620, H = 260, L = 40, B = 46, T = 20, Y0 = -0.5, Y1 = 3.8;
+  const c = useCompact();
+  const W = c ? 380 : 620, H = 280, L = 40, B = 54, T = 24, Y0 = -0.5, Y1 = 3.8;
   const sy = v => T + (Y1 - v) / (Y1 - Y0) * (H - T - B);
   const bw = (W - L - 20) / n;
   return (
@@ -201,8 +203,8 @@ function Portfolios() {
       <Reveal>
         <div className="cs-grid2">
           <div className="cs-card">
-            <div className="cs-scroll" style={{ "--minw": "440px" }}><svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={`${P.label}: ${P.v.join(", ")} percent`}>
-              {[0, 1, 2, 3].map(v => <g key={v}><line x1={L} x2={W - 10} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.45)"} /><text x={L - 8} y={sy(v) + 4} textAnchor="end" fontSize="10" fill="rgba(29,34,46,.55)">{v}%</text></g>)}
+            <div className="cs-scroll" style={{ "--minw": "100%" }}><svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={`${P.label}: ${P.v.join(", ")} percent`}>
+              {[0, 1, 2, 3].map(v => <g key={v}><line x1={L} x2={W - 10} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.45)"} /><text x={L - 8} y={sy(v) + 5} textAnchor="end" fontSize="13.5" fill="rgba(29,34,46,.76)">{v}%</text></g>)}
               {Array.from({ length: 5 }).map((_, i) => {
                 const v = i < n ? P.v[i] : 0, x = L + 10 + i * bw, y = sy(Math.max(v, 0)), h = Math.abs(sy(v) - sy(0));
                 const col = i === 0 ? "#E5574F" : i === n - 1 ? "#0E9F9A" : "#fdcb6e";
@@ -210,10 +212,10 @@ function Portfolios() {
                   <motion.g key={i} animate={{ opacity: i < n ? 1 : 0 }}>
                     <motion.rect x={x} width={bw - 18} rx="6" fill={col} stroke="#1D222E" strokeWidth="2"
                       initial={false} animate={{ y: i < n ? y : sy(0), height: i < n ? Math.max(h, 1) : 0 }} transition={{ type: "spring", stiffness: 110, damping: 16 }} />
-                    <motion.text x={x + (bw - 18) / 2} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1D222E" fontFamily="Outfit"
+                    <motion.text x={x + (bw - 18) / 2} textAnchor="middle" fontSize="15" fontWeight="700" fill="#1D222E"
                       initial={false} animate={{ y: v >= 0 ? y - 8 : sy(v) + 16 }}>{i < n ? `${v >= 0 ? "" : M}${Math.abs(v).toFixed(2)}` : ""}</motion.text>
-                    <text x={x + (bw - 18) / 2} y={H - 26} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#1D222E">{i < n ? `P${i + 1}` : ""}</text>
-                    <text x={x + (bw - 18) / 2} y={H - 12} textAnchor="middle" fontSize="9" fill="rgba(29,34,46,.55)">{i === 0 ? "LARGEST FALL" : i === n - 1 ? "LARGEST RISE" : ""}</text>
+                    <text x={x + (bw - 18) / 2} y={H - 28} textAnchor="middle" fontSize="14" fontWeight="700" fill="#1D222E">{i < n ? `P${i + 1}` : ""}</text>
+                    <text x={x + (bw - 18) / 2} y={H - 9} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.76)">{i === 0 ? "Largest fall" : i === n - 1 ? "Largest rise" : ""}</text>
                   </motion.g>
                 );
               })}
@@ -222,7 +224,7 @@ function Portfolios() {
           <div className="cs-card cs-readout">
             <div className="cs-eyebrow">{P.label}</div>
             <div className="cs-big num" style={{ color: P.t > 1.96 ? "#1D222E" : "rgba(29,34,46,.45)" }}>{sgn(P.spread)}%</div>
-            <div style={{ font: "700 13px var(--sans)" }}>P1 − P{n} spread per quarter</div>
+            <div style={{ font: "500 16px var(--sans)" }}>P1 − P{n} spread per quarter</div>
             <div className="cs-kv">
               <span>Newey–West t</span><b>{P.t.toFixed(2)}{P.t > 1.96 ? "  ✓ significant" : "  ✗ not significant"}</b>
               <span>Quarters with positive spread</span><b>{P.pos}%</b>
@@ -239,8 +241,8 @@ function Portfolios() {
 function RatingsForest({ onPromotions }) {
   const [hov, setHov] = useState(null);
   const compact = useCompact();
-  const W = compact ? 400 : 900, RH = compact ? 52 : 38, T = compact ? 34 : 30, L = compact ? 14 : 200, R = compact ? 54 : 90, X0 = -6, X1 = 2;
-  const H = T + RATINGS.length * RH + 30, fs = compact ? 13 : 15;
+  const W = compact ? 360 : 900, RH = compact ? 54 : 42, T = compact ? 36 : 34, L = compact ? 14 : 200, R = compact ? 54 : 90, X0 = -6, X1 = 2;
+  const H = T + RATINGS.length * RH + 32, fs = compact ? 15 : 15.5;
   const sx = v => L + (v - X0) / (X1 - X0) * (W - L - R);
   return (
     <section className="cs-sec" id="ratings">
@@ -248,21 +250,21 @@ function RatingsForest({ onPromotions }) {
       <Reveal>
         <div className="cs-card">
           <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Coefficients for eight ratings; only work-life balance and work satisfaction exclude zero">
-            {[-6, -4, -2, 0, 2].map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={T - 8} y2={H - 26} stroke={v ? "rgba(29,34,46,.08)" : "rgba(29,34,46,.5)"} strokeDasharray={v ? "" : "4 3"} /><text x={sx(v)} y={H - 8} textAnchor="middle" fontSize={compact ? 11 : 12} fill="rgba(29,34,46,.55)">{v > 0 ? "+" : v < 0 ? M : ""}{Math.abs(v)}</text></g>)}
-            <text x={sx(-6)} y={14} fontSize={compact ? 10 : 11} fontWeight="700" fill="rgba(29,34,46,.55)">← FALL IN RATING PREDICTS HIGHER RETURN</text>
+            {[-6, -4, -2, 0, 2].map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={T - 8} y2={H - 26} stroke={v ? "rgba(29,34,46,.08)" : "rgba(29,34,46,.5)"} strokeDasharray={v ? "" : "4 3"} /><text x={sx(v)} y={H - 8} textAnchor="middle" fontSize={13} fill="rgba(29,34,46,.76)">{v > 0 ? "+" : v < 0 ? M : ""}{Math.abs(v)}</text></g>)}
+            <text x={sx(-6)} y={14} fontSize={13.5} fontWeight="500" fill="rgba(29,34,46,.84)">← Fall in rating predicts higher return</text>
             {RATINGS.map((r, i) => {
               const y0 = T + i * RH, y = compact ? y0 + RH - 16 : y0 + RH / 2, lo = r.b - 1.96 * r.se, hi = r.b + 1.96 * r.se, sig = hi < 0, on = hov === i, promo = r.k === "Promotions";
               return (
                 <g key={r.k} onMouseEnter={() => setHov(i)} onMouseLeave={() => setHov(null)} style={{ cursor: promo ? "pointer" : "default" }} onClick={promo ? onPromotions : undefined}>
                   <rect x={0} y={y0 + 2} width={W} height={RH - 4} rx="6" fill={on || promo ? (promo ? "rgba(108,92,231,.08)" : "rgba(253,203,110,.25)") : "transparent"} />
                   {compact
-                    ? <text className="sans" x={L} y={y0 + 18} fontSize={fs} fontWeight={sig ? 800 : 600} fill="#1D222E">{r.k}{promo ? "  · see map ↓" : ""}</text>
-                    : <text className="sans" x={L - 16} y={y + 5} textAnchor="end" fontSize={fs} fontWeight={sig ? 800 : 600} fill="#1D222E">{r.k}</text>}
+                    ? <text className="sans" x={L} y={y0 + 18} fontSize={fs} fontWeight={sig ? 700 : 500} fill="#1D222E">{r.k}{promo ? "  · see map ↓" : ""}</text>
+                    : <text className="sans" x={L - 16} y={y + 5} textAnchor="end" fontSize={fs} fontWeight={sig ? 700 : 500} fill="#1D222E">{r.k}</text>}
                   <motion.line y1={y} y2={y} stroke={GCOL[r.g]} strokeWidth="5" strokeLinecap="round" opacity={sig ? 0.9 : 0.35}
                     initial={{ x1: sx(r.b), x2: sx(r.b) }} whileInView={{ x1: sx(lo), x2: sx(hi) }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.06 }} />
                   <circle cx={sx(r.b)} cy={y} r={sig ? 7 : 5.5} fill={sig ? GCOL[r.g] : "#fff"} stroke={GCOL[r.g]} strokeWidth="2.5" />
-                  <text x={W - R + 10} y={y + 5} fontSize={compact ? 12 : 13} fontWeight="800" fill={sig ? "#1D222E" : "rgba(29,34,46,.45)"}>{on ? `${sgn(r.b * SD)}pp` : fx(r.b)}</text>
-                  {promo && !compact && <text x={14} y={y + 4} fontSize="11" fontWeight="800" fill="#6c5ce7">SEE MAP ↓</text>}
+                  <text x={W - R + 10} y={y + 5} fontSize={14.5} fontWeight="700" fill={sig ? "#1D222E" : "rgba(29,34,46,.76)"}>{on ? `${sgn(r.b * SD)}pp` : fx(r.b)}</text>
+                  {promo && !compact && <text x={14} y={y + 4} fontSize="13" fontWeight="700" fill="#5443c9">See map ↓</text>}
                 </g>
               );
             })}
@@ -283,7 +285,7 @@ const HALVES = ATLAS.halves, BL = ATLAS.before_last, START = 1;
 const shortHalf = h => h.replace("Jul 2026 (1 month)", "Jul 2026");
 
 function Sparkline({ nat, st, cur }) {
-  const W = 420, H = 150, L = 34, R = 10, T = 14, B = 24;
+  const W = useCompact() ? 350 : 420, H = 160, L = 34, R = 14, T = 16, B = 28;
   const pts = [...nat, ...(st || [])].filter((p, i) => p && (i % HALVES.length) >= START).map(p => p[0]);
   const lo = Math.floor((Math.min(...pts) - 0.05) * 10) / 10, hi = Math.ceil((Math.max(...pts) + 0.05) * 10) / 10;
   const sx = i => L + (i - START) / (HALVES.length - 1 - START) * (W - L - R), sy = v => T + (hi - v) / (hi - lo) * (H - T - B);
@@ -293,9 +295,9 @@ function Sparkline({ nat, st, cur }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Half-yearly promotions rating">
       <rect x={sx(BL + 0.5)} y={T} width={W - R - sx(BL + 0.5)} height={H - T - B} fill="rgba(229,87,79,.06)" />
       <line x1={sx(BL + 0.5)} x2={sx(BL + 0.5)} y1={T - 4} y2={H - B} stroke="#E5574F" strokeDasharray="3 3" strokeWidth="1.5" />
-      <text x={sx(BL + 0.5) + 4} y={T + 6} fontSize="9" fontWeight="800" fill="#E5574F">JUL 2022</text>
-      {ticks.map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="rgba(29,34,46,.07)" /><text x={L - 6} y={sy(v) + 3} textAnchor="end" fontSize="9" fill="rgba(29,34,46,.5)">{v.toFixed(1)}</text></g>)}
-      {[2018, 2020, 2022, 2024, 2026].map(y => { const i = HALVES.findIndex(h => h.includes(String(y))); return <text key={y} x={sx(i)} y={H - 8} textAnchor="middle" fontSize="9" fill="rgba(29,34,46,.5)">{y}</text>; })}
+      <text x={sx(BL + 0.5) + 4} y={T + 6} fontSize="12.5" fontWeight="700" fill="#b8372f">Jul 2022</text>
+      {ticks.map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="rgba(29,34,46,.07)" /><text x={L - 6} y={sy(v) + 4} textAnchor="end" fontSize="12.5" fill="rgba(29,34,46,.76)">{v.toFixed(1)}</text></g>)}
+      {[2018, 2020, 2022, 2024, 2026].map(y => { const i = HALVES.findIndex(h => h.includes(String(y))); return <text key={y} x={sx(i)} y={H - 8} textAnchor="middle" fontSize="12.5" fill="rgba(29,34,46,.76)">{y}</text>; })}
       <path d={line(nat)} fill="none" stroke="#1D222E" strokeWidth="2.2" strokeDasharray={st ? "5 3" : ""} />
       {st && <path d={line(st)} fill="none" stroke="#6c5ce7" strokeWidth="2.6" />}
       {cur != null && <line x1={sx(cur)} x2={sx(cur)} y1={T} y2={H - B} stroke="#fdcb6e" strokeWidth="6" opacity=".7" />}
@@ -377,7 +379,7 @@ function PromotionsAtlas({ atlasRef }) {
                 {showCities && ATLAS.cities.slice(0, 40).map(c => (
                   <circle key={c.name} cx={c.x} cy={c.y} r={clamp(Math.sqrt(c.n) / 28, 2.2, 14)} fill={levelColor(c.m)} stroke="#1D222E" strokeWidth="1.4" opacity=".95" pointerEvents="none" />
                 ))}
-                {showCities && ATLAS.cities.slice(0, 6).map(c => <text key={c.name + "l"} x={c.x + 14} y={c.y + 4} fontSize="17" fontWeight="800" fill="#1D222E" pointerEvents="none" fontFamily="Outfit">{c.name} {c.m.toFixed(2)}</text>)}
+                {showCities && ATLAS.cities.slice(0, 6).map(c => <text key={c.name + "l"} x={c.x + (c.name === "Bengaluru" ? -16 : 14)} textAnchor={c.name === "Bengaluru" ? "end" : "start"} y={c.y + 5} fontSize="19" fontWeight="700" fill="#1D222E" pointerEvents="none" paintOrder="stroke" stroke="#fff" strokeWidth="4">{c.name} {c.m.toFixed(2)}</text>)}
               </svg>
               {tip && (() => {
                 const r = C.states[tip.id], v = valueOf(tip.id);
@@ -460,23 +462,23 @@ function SpecCurve() {
   const [hov, setHov] = useState(0);
   const [cat, setCat] = useState(null);
   const S = useMemo(() => [...SPECS].sort((a, b) => a.b - b.b), []);
-  const W = 760, H = 270, L = 40, R = 10, T = 14, B = 20, Y0 = -7.5, Y1 = 1.5;
+  const W = 760, H = 270, L = 36, R = 10, T = 14, B = 20, Y0 = -7.5, Y1 = 1.5;
   const sx = i => L + (i + 0.5) / S.length * (W - L - R), sy = v => T + (Y1 - v) / (Y1 - Y0) * (H - T - B);
   const sig = SPECS.filter(s => s.b + 1.96 * s.se < 0).length, neg = SPECS.filter(s => s.b < 0).length;
   const cur = S[hov] || S[0];
   return (
     <section className="cs-sec" id="robust">
       <Head n="05" eyebrow="Robustness" title={`${SPECS.length} ways to break it`} cap="Every alternative choice in the paper, sorted by estimate. Hover a dot to see what changed."
-        right={<div style={{ textAlign: "right" }}><div className="cs-big num" style={{ fontSize: 40 }}>{neg}/{SPECS.length}</div><div className="cs-eyebrow" style={{ justifyContent: "flex-end" }}>negative · {sig} significant at 5%</div></div>} />
+        right={<div><div className="cs-big num" style={{ fontSize: 38 }}>{neg}/{SPECS.length}</div><div style={{ font: "400 15.5px var(--sans)", color: "var(--ink2)", marginTop: 2 }}>negative, {sig} significant at 5%</div></div>} />
       <Reveal>
         <div className="cs-card">
           <div style={{ minHeight: 42, display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-            <span style={{ font: "900 18px var(--sans)" }}>{cur.label}</span>
-            <span className="num" style={{ font: "800 14px var(--mono)", color: CATCOL[cur.cat] }}>β = {fx(cur.b)} [{fx(cur.b - 1.96 * cur.se)}, {fx(cur.b + 1.96 * cur.se)}]</span>
+            <span style={{ font: "700 19px var(--sans)" }}>{cur.label}</span>
+            <span className="num" style={{ font: "600 16px var(--sans)", color: "var(--ink2)" }}>β = {fx(cur.b)} [{fx(cur.b - 1.96 * cur.se)}, {fx(cur.b + 1.96 * cur.se)}]</span>
             <span className="cs-note" style={{ margin: 0 }}>{cur.cat}</span>
           </div>
           <div className="cs-scroll" style={{ "--minw": "700px" }}><svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Specification curve of robustness estimates, all negative" onMouseLeave={() => setHov(S.findIndex(s => s.cat === "Main"))}>
-            {[-6, -4, -2, 0].map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.5)"} strokeDasharray={v ? "" : "4 3"} /><text x={L - 8} y={sy(v) + 3.5} textAnchor="end" fontSize="10" fill="rgba(29,34,46,.55)">{v ? M + Math.abs(v) : 0}</text></g>)}
+            {[-6, -4, -2, 0].map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.5)"} strokeDasharray={v ? "" : "4 3"} /><text x={L - 8} y={sy(v) + 4} textAnchor="end" fontSize="12.5" fill="rgba(29,34,46,.76)">{v ? M + Math.abs(v) : 0}</text></g>)}
             <line x1={L} x2={W - R} y1={sy(BETA)} y2={sy(BETA)} stroke="#fdcb6e" strokeWidth="2" strokeDasharray="6 4" />
             {S.map((s, i) => {
               const dim = cat && s.cat !== cat && s.cat !== "Main", on = hov === i, col = CATCOL[s.cat];
@@ -496,15 +498,15 @@ function SpecCurve() {
           </div>
           <div className="cs-grid2 even" style={{ marginTop: 18 }}>
             <PlaceboStrip />
-            <div className="cs-card soft" style={{ padding: "14px 16px" }}>
+            <div className="cs-card soft" style={{ padding: "20px 22px" }}>
               <div className="cs-eyebrow">Multiple testing · 8 ratings</div>
               {[["Unadjusted", 0.006], ["Bonferroni / Holm", 0.045], ["Romano–Wolf", 0.026], ["Permutation (2,000)", 0.004]].map(([l, p]) => (
-                <div key={l} style={{ display: "grid", gridTemplateColumns: "1fr 120px 52px", gap: 8, alignItems: "center", marginTop: 7, font: "600 12.5px var(--sans)" }}>
+                <div key={l} style={{ display: "grid", gridTemplateColumns: "1fr minmax(60px, 120px) 48px", gap: 12, alignItems: "center", marginTop: 12, font: "400 15.5px var(--sans)" }}>
                   <span>{l}</span>
                   <span style={{ height: 10, background: "rgba(29,34,46,.06)", borderRadius: 5, position: "relative" }}>
                     <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${p / 0.05 * 100}%`, background: "#0E9F9A", borderRadius: 5 }} />
                   </span>
-                  <b className="num" style={{ font: "800 12px var(--mono)", textAlign: "right" }}>{p.toFixed(3)}</b>
+                  <b className="num" style={{ font: "600 15.5px var(--sans)", textAlign: "right" }}>{p.toFixed(3)}</b>
                 </div>
               ))}
               <div className="cs-note">Bar length relative to the 0.05 threshold.</div>
@@ -517,20 +519,20 @@ function SpecCurve() {
 }
 
 function PlaceboStrip() {
-  const W = 360, H = 120, L = 14, R = 14, X0 = -4, X1 = 3;
+  const W = useCompact() ? 300 : 360, H = 124, L = 14, R = 14, X0 = -4, X1 = 3;
   const sx = v => L + (v - X0) / (X1 - X0) * (W - L - R);
   return (
-    <div className="cs-card soft" style={{ padding: "14px 16px" }}>
+    <div className="cs-card soft" style={{ padding: "20px 22px" }}>
       <div className="cs-eyebrow">Placebo · 1,101 reshuffles of reviews</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="95% of placebo estimates lie between −2.28 and 2.30; the real estimate is −3.11">
         <rect x={sx(-2.28)} y={34} width={sx(2.30) - sx(-2.28)} height={30} rx="8" fill="rgba(29,34,46,.08)" stroke="rgba(29,34,46,.3)" strokeDasharray="4 3" />
         <line x1={sx(-0.03)} x2={sx(-0.03)} y1={30} y2={68} stroke="#1D222E" strokeWidth="2" />
-        <text x={sx(0)} y={24} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="rgba(29,34,46,.6)">95% OF PLACEBOS · {M}2.28 TO +2.30</text>
+        <text x={sx(0)} y={24} textAnchor="middle" fontSize="13" fontWeight="500" fill="rgba(29,34,46,.84)">95% of placebos: {M}2.28 to +2.30</text>
         <motion.g initial={{ x: sx(0) - sx(BETA) }} whileInView={{ x: 0 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 60, damping: 12 }}>
           <circle cx={sx(BETA)} cy={49} r="9" fill="#fdcb6e" stroke="#1D222E" strokeWidth="2.5" />
-          <text x={sx(BETA)} y={90} textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D222E">REAL {M}3.11</text>
+          <text x={sx(BETA)} y={86} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#1D222E">Real {M}3.11</text>
         </motion.g>
-        {[-4, -2, 0, 2].map(v => <text key={v} x={sx(v)} y={H - 4} textAnchor="middle" fontSize="9.5" fill="rgba(29,34,46,.5)">{v ? (v < 0 ? M : "+") + Math.abs(v) : 0}</text>)}
+        {[-4, -2, 0, 2].map(v => <text key={v} x={sx(v)} y={H - 6} textAnchor="middle" fontSize="12.5" fill="rgba(29,34,46,.76)">{v ? (v < 0 ? M : "+") + Math.abs(v) : 0}</text>)}
       </svg>
       <div className="cs-note" style={{ marginTop: 0 }}>Only 0.6% of shuffles get as far as the real estimate.</div>
     </div>
@@ -538,13 +540,13 @@ function PlaceboStrip() {
 }
 
 /* ─── 6 · horizon & pre-registration ──────────────────────────────── */
-function Bars({ rows, Y0 = -6, Y1 = 4.5, H = 230, aria }) {
-  const W = 360, L = 34, B = 40, T = 16;
+function Bars({ rows, Y0 = -6, Y1 = 4.5, H = 244, aria }) {
+  const W = 360, L = 32, B = 46, T = 16;
   const bw = (W - L - 10) / rows.length;
   const sy = v => T + (Y1 - v) / (Y1 - Y0) * (H - T - B);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={aria}>
-      {[-6, -4, -2, 0, 2, 4].filter(v => v >= Y0 && v <= Y1).map(v => <g key={v}><line x1={L} x2={W - 6} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.5)"} /><text x={L - 6} y={sy(v) + 3.5} textAnchor="end" fontSize="9.5" fill="rgba(29,34,46,.5)">{v ? (v < 0 ? M : "+") + Math.abs(v) : 0}</text></g>)}
+      {[-6, -4, -2, 0, 2, 4].filter(v => v >= Y0 && v <= Y1).map(v => <g key={v}><line x1={L} x2={W - 6} y1={sy(v)} y2={sy(v)} stroke={v ? "rgba(29,34,46,.07)" : "rgba(29,34,46,.5)"} /><text x={L - 6} y={sy(v) + 4} textAnchor="end" fontSize="12.5" fill="rgba(29,34,46,.76)">{v ? (v < 0 ? M : "+") + Math.abs(v) : 0}</text></g>)}
       {rows.map((r, i) => {
         const cx = L + 6 + i * bw + bw / 2, sig = r.se != null && (r.b + 1.96 * r.se < 0 || r.b - 1.96 * r.se > 0);
         return (
@@ -553,9 +555,9 @@ function Bars({ rows, Y0 = -6, Y1 = 4.5, H = 230, aria }) {
               initial={{ y: sy(0), height: 0 }} whileInView={{ y: sy(Math.max(r.b, 0)), height: Math.abs(sy(r.b) - sy(0)) }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.1 }} />
             {r.se != null && <line x1={cx} x2={cx} y1={sy(clamp(r.b - 1.96 * r.se, Y0, Y1))} y2={sy(clamp(r.b + 1.96 * r.se, Y0, Y1))} stroke="#1D222E" strokeWidth="1.6" />}
             {r.se != null && r.b - 1.96 * r.se < Y0 && <text x={cx} y={sy(Y0) + 2} textAnchor="middle" fontSize="9" fill="#1D222E">▼</text>}
-            <text x={cx} y={r.b < 0 ? sy(0) - 7 : sy(0) + 15} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1D222E" stroke="#fff" strokeWidth="5" paintOrder="stroke">{fx(r.b)}</text>
-            <text x={cx} y={H - 22} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1D222E">{r.l}</text>
-            <text x={cx} y={H - 8} textAnchor="middle" fontSize="8.5" fill="rgba(29,34,46,.55)">{r.s || ""}</text>
+            <text x={cx} y={r.b < 0 ? sy(0) - 7 : sy(0) + 15} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#1D222E" stroke="#fff" strokeWidth="5" paintOrder="stroke">{fx(r.b)}</text>
+            <text x={cx} y={H - 25} textAnchor="middle" fontSize="13" fontWeight="700" fill="#1D222E">{r.l}</text>
+            <text x={cx} y={H - 8} textAnchor="middle" fontSize="12" fill="rgba(29,34,46,.76)">{r.s || ""}</text>
           </g>
         );
       })}
@@ -572,13 +574,13 @@ function Horizon() {
           <div className="cs-card">
             <div className="cs-eyebrow">Return horizon · β on ΔWLB(t−1)</div>
             <Bars aria="Coefficient −3.11 at quarter t, then not significant" rows={[
-              { l: "t", b: -3.11, se: 1.12, s: "next quarter" }, { l: "t+1", b: 2.09, se: 1.09, s: "autocorrelation*" }, { l: "t+2", b: -1.47, se: 1.05 }, { l: "t+3", b: -0.17, se: 1.29 }]} />
+              { l: "t", b: -3.11, se: 1.12, s: "next qtr" }, { l: "t+1", b: 2.09, se: 1.09, s: "autocorrelation*" }, { l: "t+2", b: -1.47, se: 1.05 }, { l: "t+3", b: -0.17, se: 1.29 }]} />
             <div className="cs-note">*Rating changes are negatively autocorrelated (−0.47); controlling for the next change, t+1 falls to 0.63 (p = 0.56). No fundamentals respond.</div>
           </div>
           <div className="cs-card" style={{ overflow: "hidden" }}>
             <motion.div initial={{ scale: 1.6, rotate: -18, opacity: 0 }} whileInView={{ scale: 1, rotate: -8, opacity: 1 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 120, damping: 11, delay: 0.3 }}
-              style={{ position: "absolute", right: 22, top: 58, border: "3px solid #0E9F9A", color: "#0E9F9A", borderRadius: 8, padding: "3px 10px", font: "900 13px var(--mono)", letterSpacing: ".08em", background: "rgba(255,255,255,.85)" }}>
-              PRE-REGISTERED ✓ PASSED
+              style={{ position: "absolute", right: 22, top: 58, border: "2.5px solid #0a7d79", color: "#0a6460", borderRadius: 8, padding: "3px 11px", font: "700 14.5px var(--sans)", background: "rgba(255,255,255,.92)" }}>
+              Pre-registered ✓ passed
             </motion.div>
             <div className="cs-eyebrow">Out-of-sample · original 181 firms</div>
             <Bars aria="In-sample −2.58, out-of-sample −2.37, pooled −2.56" rows={[
@@ -598,13 +600,12 @@ function TestCard({ title, sub, rows, delay }) {
   return (
     <Reveal delay={delay}>
       <div className="cs-card" style={{ height: "100%" }}>
-        <div className="cs-eyebrow">Story</div>
-        <div style={{ font: "900 22px var(--sans)", margin: "4px 0 2px" }}>{title}</div>
-        <div className="cs-note" style={{ marginTop: 0, marginBottom: 12 }}>{sub}</div>
+        <div style={{ font: "700 22px var(--sans)", margin: "0 0 4px" }}>{title}</div>
+        <div className="cs-note" style={{ marginTop: 0, marginBottom: 18 }}>{sub}</div>
         <div className="cs-test-h"><span>After WLB falls…</span><span>Story needs</span><span>We see</span></div>
         {rows.map(([l, e, o, k, p], i) => (
           <motion.div key={l} className="cs-test" initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: delay + i * 0.08 }}>
-            <span>{l}<br /><span style={{ font: "600 10.5px var(--mono)", color: "rgba(29,34,46,.45)" }}>{p}</span></span>
+            <span>{l}<br /><span style={{ font: "400 14px var(--sans)", color: "var(--ink3)" }}>{p}</span></span>
             <span className="exp">{e}</span><span className={`obs ${k}`}>{o}</span>
           </motion.div>
         ))}
@@ -623,8 +624,8 @@ function Mechanisms() {
       </div>
       <Reveal delay={0.1}>
         <div className="cs-card soft" style={{ marginTop: 16, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ font: "900 32px var(--sans)" }}>?</span>
-          <span style={{ font: "600 14px/1.5 var(--sans)", color: "var(--ink2)", flex: 1, minWidth: 240 }}>
+          <span style={{ font: "800 32px var(--sans)" }}>?</span>
+          <span style={{ font: "400 17px/1.55 var(--sans)", color: "var(--ink2)", flex: 1, minWidth: 240 }}>
             <b style={{ color: "#1D222E" }}>Still open.</b> The effect is short-lived and strongest in smaller, hard-to-short stocks after optimistic markets, which fits temporary mispricing. None of those differences is significant at 5%.
           </span>
         </div>
@@ -649,7 +650,7 @@ function Pipeline() {
               </div>
             ))}
             <div className="cs-fun-row">
-              <div style={{ font: "900 16px var(--sans)" }}>→ 181 firms × 28 quarters = 5,068 · <span style={{ color: "#E5574F" }}>4,131</span> in the estimation sample</div>
+              <div style={{ font: "700 17px/1.4 var(--sans)" }}>→ 181 firms × 28 quarters = 5,068 · <span style={{ color: "#E5574F" }}>4,131</span> in the estimation sample</div>
               <span>Change formed, next-quarter return matched, all controls present</span>
             </div>
           </div>

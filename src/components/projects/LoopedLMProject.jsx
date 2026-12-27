@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { sgn } from "./util";
+import { sgn, useCompact } from "./util";
 import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import DATA from "../../data/looped_data.json";
 import "../../styles/sentiment.css";
@@ -56,7 +56,7 @@ function Hero({ m, setM }) {
             <AnimatePresence mode="wait">
               <motion.span key={m} className="cs-big num" style={{ color: col }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>{acc.toFixed(1)}%</motion.span>
             </AnimatePresence>
-            <span style={{ font: "800 12px var(--mono)" }}>GSM8K accuracy · {name}</span>
+            <span style={{ font: "500 16px var(--sans)" }}>GSM8K accuracy · {name}</span>
           </div>
           {[["Accuracy", acc / 100, `${acc.toFixed(1)}%`, col], ["Compute per token", le / 4, `${le.toFixed(2)} of 4 loops`, INK]].map(([l, v, t, c]) => (
             <div key={l} className="ll-meter">
@@ -87,7 +87,7 @@ const MODE_RES = { hole: null, copy: "cf", tr: "t", true: "orc" };
 function MemoryGrid() {
   const [mode, setMode] = useState("hole");
   const [ex, setEx] = useState(EXIT0);
-  const n = TOKS.length, W = 760, H = 262, L = 70, T = 30, cw = (W - L - 70) / (n + 1), ch = 46;
+  const n = TOKS.length, W = 760, H = 268, L = 64, T = 30, cw = (W - L - 8) / (n + 1), ch = 46;
   const cx = i => L + i * cw, cy = loop => T + (4 - loop) * ch;
   const deep = ex.filter(e => e < 4).length * 1;
   const fill = (i, loop) => {
@@ -106,12 +106,12 @@ function MemoryGrid() {
         right={<Seg value={mode} onChange={setMode} options={MODES} />} />
       <Reveal>
         <div className="cs-card">
-          <div className="cs-scroll" style={{ "--minw": "640px" }}>
+          <div className="cs-scroll" style={{ "--minw": "720px" }}>
             <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Grid of tokens by loop showing which memory slots are computed, missing, copied or predicted">
               <defs>
                 <pattern id="ll-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FDE3DF" /><line x1="0" y1="0" x2="0" y2="6" stroke={CORAL} strokeWidth="2" /></pattern>
               </defs>
-              {[4, 3, 2, 1].map(l => <text key={l} x={L - 14} y={cy(l) + ch / 2 + 4} textAnchor="end" fontSize="11" fontWeight="800" fill="rgba(29,34,46,.55)">LOOP {l}</text>)}
+              {[4, 3, 2, 1].map(l => <text key={l} x={L - 14} y={cy(l) + ch / 2 + 4} textAnchor="end" fontSize="13" fontWeight="600" fill="rgba(29,34,46,.84)">Loop {l}</text>)}
               {/* attention from the token being written now, at loop 4 */}
               {TOKS.map((_, i) => {
                 const k = fill(i, 4).k;
@@ -126,13 +126,13 @@ function MemoryGrid() {
                     const f = fill(i, l);
                     return <rect key={l} className="ll-cell" x={cx(i) + 3} y={cy(l) + 3} width={cw - 6} height={ch - 6} rx="5" fill={f.f} stroke={f.s} strokeWidth="1.5" strokeDasharray={f.k === "hole" ? "3 2" : undefined} />;
                   })}
-                  <text x={cx(i) + cw / 2} y={cy(1) + ch + 18} textAnchor="middle" fontSize="12" fontWeight="700" fill={INK} className="sans">{t}</text>
-                  <text x={cx(i) + cw / 2} y={cy(1) + ch + 32} textAnchor="middle" fontSize="9" fill="rgba(29,34,46,.5)">exit {ex[i]}</text>
+                  <text x={cx(i) + cw / 2} y={cy(1) + ch + 19} textAnchor="middle" fontSize="14" fontWeight="600" fill={INK}>{t}</text>
+                  <text x={cx(i) + cw / 2} y={cy(1) + ch + 36} textAnchor="middle" fontSize="12" fill="rgba(29,34,46,.76)">exit {ex[i]}</text>
                 </g>
               ))}
               {[1, 2, 3, 4].map(l => <rect key={l} x={cx(n) + 3} y={cy(l) + 3} width={cw - 6} height={ch - 6} rx="5" fill={l === 4 ? "#fdcb6e" : INK} stroke={INK} strokeWidth="2" />)}
-              <text x={cx(n) + cw / 2} y={cy(1) + ch + 18} textAnchor="middle" fontSize="12" fontWeight="900" fill={INK} className="sans">84</text>
-              <text x={cx(n) + cw / 2} y={cy(1) + ch + 32} textAnchor="middle" fontSize="9" fill="rgba(29,34,46,.5)">now</text>
+              <text x={cx(n) + cw / 2} y={cy(1) + ch + 19} textAnchor="middle" fontSize="14" fontWeight="800" fill={INK}>84</text>
+              <text x={cx(n) + cw / 2} y={cy(1) + ch + 36} textAnchor="middle" fontSize="12" fill="rgba(29,34,46,.76)">now</text>
             </svg>
           </div>
           <div className="cs-scroll-hint">swipe chart →</div>
@@ -181,7 +181,7 @@ function Diagnosis() {
           <div className="cs-card" style={{ height: "100%" }}>
             <div className="cs-eyebrow">Suspect 1 · the memory</div>
             {rows.map(([l, [acc, le], c]) => (
-              <div key={l} className="ll-meter" style={{ gridTemplateColumns: "120px 1fr 120px" }}>
+              <div key={l} className="ll-meter" style={{ gridTemplateColumns: "116px 1fr 112px" }}>
                 <span>{l}</span>
                 <div><motion.i initial={false} animate={{ width: `${acc}%` }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ background: c }} /></div>
                 <b className="num">{acc.toFixed(1)}% · {le.toFixed(2)}×</b>
@@ -223,8 +223,8 @@ function Architecture() {
   const box = (x, y, w, h, t, s, fill = "#FFFFFF") => (
     <g>
       <rect x={x} y={y} width={w} height={h} rx="10" fill={fill} stroke={INK} strokeWidth="2" />
-      <text x={x + w / 2} y={y + h / 2 - (s ? 3 : -4)} textAnchor="middle" fontSize="13" fontWeight="900" fill={fill === INK ? "#FAF6EE" : INK} className="sans">{t}</text>
-      {s && <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" fontSize="9.5" fill={fill === INK ? "rgba(250,246,238,.75)" : "rgba(29,34,46,.6)"}>{s}</text>}
+      <text x={x + w / 2} y={y + h / 2 - (s ? 3 : -4)} textAnchor="middle" fontSize="14" fontWeight="700" fill={fill === INK ? "#FAF6EE" : INK}>{t}</text>
+      {s && <text x={x + w / 2} y={y + h / 2 + 17} textAnchor="middle" fontSize="12.5" fill={fill === INK ? "rgba(250,246,238,.88)" : "rgba(29,34,46,.84)"}>{s}</text>}
     </g>
   );
   return (
@@ -241,9 +241,9 @@ function Architecture() {
       ))}
       <line x1={395} y1={197} x2={470} y2={197} stroke={CORAL} strokeWidth="2.5" strokeDasharray="5 4" className="ll-flow" />
       <rect x={398} y={182} width={68} height={30} rx="6" fill="#FDE3DF" stroke={CORAL} strokeWidth="1.5" />
-      <text x={432} y={201} textAnchor="middle" fontSize="11" fontWeight="900" fill={CORAL}>KL loss</text>
+      <text x={432} y={201} textAnchor="middle" fontSize="13" fontWeight="700" fill="#b8372f">KL loss</text>
       <path d="M570,168 C570,130 480,130 475,98" fill="none" stroke={CORAL} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#ll-arr)" className="ll-flow" />
-      <text x={462} y={132} textAnchor="end" fontSize="10" fontWeight="800" fill={CORAL}>gradients train only the translator</text>
+      <text x={462} y={134} textAnchor="end" fontSize="13" fontWeight="600" fill="#b8372f">gradients train only the translator</text>
     </svg>
   );
 }
@@ -251,7 +251,7 @@ function Architecture() {
 function Translator() {
   const [v, setV] = useState("tiny");
   const sel = VERS.find(x => x[0] === v);
-  const W = 520, H = 250, L = 52, Rr = 18, T = 16, B = 34;
+  const W = useCompact() ? 370 : 520, H = 280, L = 50, Rr = 18, T = 20, B = 50;
   const sx = p => L + (Math.log10(p) - 1) / (Math.log10(700) - 1) * (W - L - Rr);
   const sy = k => T + (0.0800 - k) / 0.0075 * (H - T - B);
   return (
@@ -259,25 +259,28 @@ function Translator() {
       <Head n="03" eyebrow="Method" title="Keep the model frozen. Train a small network to write the missing memory"
         cap="The translator sees a token’s keys and values at the loop where it stopped and predicts them for the loops it skipped. It learns end to end: the loss is how far the patched model’s next-token distribution is from the full model’s." />
       <Reveal>
-        <div className="cs-card"><Architecture /></div>
+        <div className="cs-card">
+          <div className="cs-scroll" style={{ "--minw": "680px" }}><Architecture /></div>
+          <div className="cs-scroll-hint">swipe diagram →</div>
+        </div>
       </Reveal>
       <Reveal delay={0.05}>
         <div className="cs-grid2" style={{ marginTop: 20 }}>
           <div className="cs-card">
             <div className="cs-eyebrow">Five versions vs a wall · held-out validation KL (lower is better)</div>
-            <div className="cs-scroll" style={{ "--minw": "460px" }}>
+            <div className="cs-scroll" style={{ "--minw": "100%", marginTop: 12 }}>
               <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Held-out KL stays near 0.074 whether the translator has 18 million or 409 million parameters">
-                {[0.074, 0.076, 0.078, 0.080].map(k => <g key={k}><line x1={L} x2={W - Rr} y1={sy(k)} y2={sy(k)} stroke="rgba(29,34,46,.07)" /><text x={L - 8} y={sy(k) + 4} textAnchor="end" fontSize="10" fill="rgba(29,34,46,.55)">{k.toFixed(3)}</text></g>)}
+                {[0.074, 0.076, 0.078, 0.080].map(k => <g key={k}><line x1={L} x2={W - Rr} y1={sy(k)} y2={sy(k)} stroke="rgba(29,34,46,.07)" /><text x={L - 8} y={sy(k) + 4.5} textAnchor="end" fontSize="13" fill="rgba(29,34,46,.76)">{k.toFixed(3)}</text></g>)}
                 <rect x={L} y={sy(0.0745)} width={W - L - Rr} height={sy(0.0735) - sy(0.0745)} fill="rgba(229,87,79,.12)" />
-                <text x={W - Rr} y={sy(0.0735) + 13} textAnchor="end" fontSize="9.5" fontWeight="800" fill={CORAL}>THE 0.074 WALL</text>
-                {[10, 30, 100, 300].map(p => <text key={p} x={sx(p)} y={H - 12} textAnchor="middle" fontSize="10" fill="rgba(29,34,46,.55)">{p}M</text>)}
+                <text x={W - Rr} y={sy(0.0735) + 18} textAnchor="end" fontSize="13" fontWeight="600" fill="#b8372f">The 0.074 wall</text>
+                {[10, 30, 100, 300].map(p => <text key={p} x={sx(p)} y={H - 28} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.76)">{p}M</text>)}
                 {VERS.map(([k, p, kl]) => (
                   <g key={k} onClick={() => setV(k)} onMouseEnter={() => setV(k)} style={{ cursor: "pointer" }}>
                     <circle cx={sx(p)} cy={sy(kl)} r={v === k ? 13 : 9} fill={k === "tiny" ? LAV : v === k ? "#fdcb6e" : "#FFFFFF"} stroke={INK} strokeWidth="2" />
-                    <text x={sx(p) + (k === "v6" ? 16 : k === "v5" ? -16 : 0)} y={sy(kl) - (k === "v5" || k === "v6" ? -4 : v === k ? 19 : 14)} textAnchor={k === "v6" ? "start" : k === "v5" ? "end" : "middle"} fontSize="12" fontWeight="900" fill={INK} className="sans">{k}</text>
+                    <text x={sx(p) + (k === "v6" ? 16 : k === "v5" ? -16 : 0)} y={sy(kl) - (k === "v5" || k === "v6" ? -4 : v === k ? 19 : 14)} textAnchor={k === "v6" ? "start" : k === "v5" ? "end" : "middle"} fontSize="14" fontWeight="700" fill={INK}>{k}</text>
                   </g>
                 ))}
-                <text x={L} y={H - 0} fontSize="9" fontWeight="700" fill="rgba(29,34,46,.5)">PARAMETERS, LOG SCALE →</text>
+                <text x={W - Rr} y={H - 6} textAnchor="end" fontSize="13" fontWeight="500" fill="rgba(29,34,46,.84)">Parameters, log scale →</text>
               </svg>
             </div>
           </div>
@@ -287,7 +290,7 @@ function Translator() {
               <motion.div key={v} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
                 <div className="cs-state-title">{sel[0] === "tiny" ? "tiny · the final model" : sel[0]}</div>
                 <div className="cs-kv"><span>Parameters</span><b>{sel[1]}M</b><span>Held-out KL</span><b>{sel[2].toFixed(4)}</b></div>
-                <p style={{ font: "600 14px/1.55 var(--sans)", color: "var(--ink2)", margin: "12px 0 0" }}>{sel[3]}</p>
+                <p style={{ font: "400 16px/1.6 var(--sans)", color: "var(--ink2)", margin: "14px 0 0" }}>{sel[3]}</p>
               </motion.div>
             </AnimatePresence>
             <div className="cs-note">Size from 18M to 409M barely moves the error: what limits it is the information in one token, not capacity. v7 is measured on the core split.</div>
@@ -299,7 +302,6 @@ function Translator() {
 }
 
 /* ─── 4 · results frontier ────────────────────────────────────────── */
-const LOFF = { cf: [15, 5], cfs: [15, 5], orc: [15, -8], v5: [-15, -6], v5s: [-15, -6], t: [15, 16], ts: [15, 16] };
 const PTS = {
   c9: [["cf", "Copy-forward", GREY], ["orc", "True memory", TEAL], ["v5", "Big translator v5", "#c7c1ff"], ["t", "My translator", LAV_D]],
   st: [["cfs", "Copy-forward", GREY], ["v5s", "Big translator v5", "#c7c1ff"], ["ts", "My translator", LAV_D]],
@@ -313,8 +315,9 @@ function Frontier() {
   const key = hov && pts.find(p => p[0] === hov) ? hov : pts[pts.length - 1][0];
   const all = [...["f1", "f2", "f3", "f4"], ...pts.map(p => p[0])].map(k => r[k][0]);
   const lo = Math.floor((Math.min(...all) - 5) / 10) * 10, hi = Math.ceil((Math.max(...all) + 4) / 10) * 10;
-  const W = 720, H = 360, L = 52, Rr = 24, T = 18, B = 40;
-  const sx = x => L + (x - 1) / 3.2 * (W - L - Rr), sy = y => T + (hi - y) / (hi - lo) * (H - T - B);
+  const c = useCompact();
+  const W = c ? 380 : 560, H = 340, L = 46, Rr = 16, T = 18, B = 50;
+  const sx = x => L + (x - 0.85) / 3.35 * (W - L - Rr), sy = y => T + (hi - y) / (hi - lo) * (H - T - B);
   const line = ["f1", "f2", "f3", "f4"].map(k => `${sx(r[k][1])},${sy(r[k][0])}`).join(" ");
   const p = r[key], gap = p[3], meta = pts.find(x => x[0] === key);
   return (
@@ -328,28 +331,29 @@ function Frontier() {
       <Reveal>
         <div className="cs-grid2">
           <div className="cs-card">
-            <div className="cs-scroll" style={{ "--minw": "560px" }}>
+            <div className="cs-scroll" style={{ "--minw": "100%" }}>
               <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={`Accuracy against compute on ${b}`}>
-                {Array.from({ length: (hi - lo) / 10 + 1 }, (_, i) => lo + i * 10).map(y => <g key={y}><line x1={L} x2={W - Rr} y1={sy(y)} y2={sy(y)} stroke="rgba(29,34,46,.07)" /><text x={L - 8} y={sy(y) + 4} textAnchor="end" fontSize="13" fill="rgba(29,34,46,.55)">{y}%</text></g>)}
-                {[1, 2, 3, 4].map(x => <text key={x} x={sx(x)} y={H - 18} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.55)">{x}</text>)}
-                <text x={sx(2.5)} y={H - 2} textAnchor="middle" fontSize="10" fontWeight="700" fill="rgba(29,34,46,.55)">LOOP-EQUIVALENTS PER TOKEN</text>
+                {Array.from({ length: (hi - lo) / 10 + 1 }, (_, i) => lo + i * 10).map(y => <g key={y}><line x1={L} x2={W - Rr} y1={sy(y)} y2={sy(y)} stroke="rgba(29,34,46,.07)" /><text x={L - 8} y={sy(y) + 4} textAnchor="end" fontSize="13" fill="rgba(29,34,46,.76)">{y}%</text></g>)}
+                {[1, 2, 3, 4].map(x => <text key={x} x={sx(x)} y={H - 28} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.76)">{x}</text>)}
+                <text x={W - Rr} y={H - 6} textAnchor="end" fontSize="13" fontWeight="500" fill="rgba(29,34,46,.84)">Loop-equivalents per token →</text>
                 <motion.polyline key={b + "l"} points={line} fill="none" stroke={INK} strokeWidth="2.6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .8 }} />
-                {["f1", "f2", "f3", "f4"].map((k, i) => <g key={k}><rect x={sx(r[k][1]) - 6} y={sy(r[k][0]) - 6} width="12" height="12" fill={INK} /><text x={sx(r[k][1]) + (i === 3 ? -10 : 10)} y={sy(r[k][0]) + (i === 0 ? -10 : 18)} textAnchor={i === 3 ? "end" : "start"} fontSize="12" fontWeight="800" fill={INK}>{i + 1} loop{i ? "s" : ""}</text></g>)}
+                {["f1", "f2", "f3", "f4"].map((k, i) => <g key={k}><rect x={sx(r[k][1]) - 6} y={sy(r[k][0]) - 6} width="12" height="12" fill={INK} /><text x={sx(r[k][1]) + [10, 10, 0, 6][i]} y={sy(r[k][0]) + (i === 2 ? -14 : 22)} textAnchor={["start", "start", "middle", "end"][i]} fontSize="13" fontWeight="600" fill={INK} paintOrder="stroke" stroke="#fff" strokeWidth="4">{i + 1} loop{i ? "s" : ""}</text></g>)}
                 {gap != null && <line x1={sx(p[1])} x2={sx(p[1])} y1={sy(p[0])} y2={sy(p[0] - gap)} stroke={gap >= 0 ? LAV_D : CORAL} strokeWidth="2" strokeDasharray="4 3" />}
-                {pts.map(([k, l, c]) => (
+                {pts.map(([k, , c]) => (
                   <g key={k} onMouseEnter={() => setHov(k)} onClick={() => setHov(k)} style={{ cursor: "pointer" }}>
                     <motion.circle initial={false} animate={{ cx: sx(r[k][1]), cy: sy(r[k][0]) }} transition={{ type: "spring", stiffness: 90, damping: 16 }} r={k === key ? 11 : 8} fill={c} stroke={INK} strokeWidth="2" />
-                    <motion.text initial={false} animate={{ x: sx(r[k][1]) + (LOFF[k][0]), y: sy(r[k][0]) + LOFF[k][1] }} textAnchor={LOFF[k][0] < 0 ? "end" : "start"} transition={{ type: "spring", stiffness: 90, damping: 16 }} fontSize="14" fontWeight={k === key ? 900 : 700} fill={INK} className="sans">{l}</motion.text>
                   </g>
                 ))}
               </svg>
             </div>
-            <div className="cs-scroll-hint">swipe chart →</div>
+            <div className="cs-chips" style={{ marginTop: 14 }}>
+              {pts.map(([k, l, c]) => <button key={k} className={`cs-chip ${k === key ? "on" : ""}`} onClick={() => setHov(k)}><span style={{ color: c }}>●</span> {l}</button>)}
+            </div>
           </div>
           <div className="cs-card cs-readout">
             <div className="cs-eyebrow">{meta[1]} · {BENCH.find(x => x[0] === b)[1]}</div>
             <div className="cs-big num" style={{ color: gap >= 0 ? LAV_D : CORAL }}>{gap == null ? "—" : `${sgn(gap, 1)} pts`}</div>
-            <div style={{ font: "800 12px var(--mono)", marginTop: 2 }}>vs the fixed-depth line at the same compute</div>
+            <div style={{ font: "500 16px var(--sans)", marginTop: 2 }}>vs the fixed-depth line at the same compute</div>
             <div className="cs-kv">
               <span>Accuracy</span><b>{p[0].toFixed(1)}%</b>
               <span>Compute</span><b>{p[1].toFixed(2)} loop-equivalents</b>
@@ -359,7 +363,7 @@ function Frontier() {
               <span>Exits</span>
               <div>{p[2].map((v, j) => <i key={j} style={{ width: `${v}%`, background: [LAV, "#c7c1ff", "#e4e0ff", INK][j], color: j === 3 ? "#FAF6EE" : INK }}>{v >= 10 ? `L${j + 1}` : ""}</i>)}</div>
             </div>
-            <div className="cs-note">Hover a point. Mean gap for my translator: +6.3 points (conf 0.9) and +3.5 (strict) across the four benchmarks; below the line only on MBPP+ at conf 0.9.</div>
+            <div className="cs-note">Pick a point. Mean gap for my translator: +6.3 points (conf 0.9) and +3.5 (strict) across the four benchmarks; below the line only on MBPP+ at conf 0.9.</div>
           </div>
         </div>
       </Reveal>
@@ -446,7 +450,7 @@ function Negatives() {
                 <div className="cs-eyebrow" style={{ marginBottom: 10 }}>Milliseconds per generated token · laptop RTX 4060, batch 1, 40 prompts (lower is faster)</div>
                 <div className="cs-dept">
                   {SPEED.map(([l, v, c]) => (
-                    <button key={l} style={{ gridTemplateColumns: "150px 1fr 60px", cursor: "default" }}>
+                    <button key={l} style={{ gridTemplateColumns: "170px 1fr 60px", cursor: "default" }}>
                       <span>{l}</span>
                       <span className="trk"><motion.span className="fill" style={{ background: c }} initial={{ width: 0 }} animate={{ width: `${v / 290 * 100}%` }} transition={{ duration: .7 }} /></span>
                       <span className="v">{v.toFixed(0)}</span>

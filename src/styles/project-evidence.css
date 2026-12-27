@@ -275,9 +275,9 @@ a.code-link:hover { background: #1D222E; color: #FAF6EE; transform: translateY(-
 a.code-link:focus-visible { outline: none; box-shadow: 0 0 0 3px #FAF6EE, 0 0 0 6px #1D222E; }
 .code-link svg { font-size: 1.15em; flex-shrink: 0; }
 .code-link.is-private { background: #f1ede4; color: rgba(29,34,46,.7); border-style: dashed; box-shadow: none; cursor: default; }
-.code-link--bar { margin-left: 8px; flex-shrink: 0; }
-.code-link--foot { font-size: 15px; padding: 11px 20px; border-radius: 8px; box-shadow: 4px 4px 0 #1D222E; }
-.code-link--foot.is-private { font-size: 13px; }
+.code-link--bar { margin-left: 8px; flex-shrink: 0; font-size: 14px; }
+.code-link--foot { font-size: 16px; padding: 11px 20px; border-radius: 8px; box-shadow: 4px 4px 0 #1D222E; }
+.code-link--foot.is-private { font-size: 15px; color: rgba(29,34,46,.84); }
 .cs-foot { gap: 14px; flex-wrap: wrap; align-items: center; }
 /* small tag on the clipboard's top wood edge */
 .code-link--card {
@@ -285,8 +285,9 @@ a.code-link:focus-visible { outline: none; box-shadow: 0 0 0 3px #FAF6EE, 0 0 0 
   font-size: 10px; min-height: 24px; box-sizing: border-box; padding: 4px 8px; gap: 4px; border-width: 1.6px; border-radius: 6px; box-shadow: 1.5px 1.5px 0 #1D222E;
 }
 .code-link--card.is-private { background: rgba(255,253,240,.85); box-shadow: none; }
+@media (max-width: 900px) { .code-link--bar { margin-left: auto; } }
 @media (max-width: 720px) {
-  .code-link--bar { margin-left: auto; padding: 6px 9px; font-size: 11px; }
+  .code-link--bar { margin-left: auto; padding: 7px 10px; font-size: 13.5px; }
   .code-link--bar.is-private span { display: none; }
 }
 

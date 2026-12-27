@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { clamp, mix } from "./util";
+import { clamp, mix, useCompact } from "./util";
 import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import GS from "../../data/gender_states.json";
 import "../../styles/sentiment.css";
@@ -13,7 +13,7 @@ import "../../styles/gender.css";
    Model results: Final_Report.pdf, Tables 2–10. State map: raw shares from the cleaned
    Citizens Survey 2022–23 (data.csv), same variable definitions as the analysis notebooks. ─── */
 
-const INK = "#1D222E", MINT = "#55efc4", MINT_D = "#0b8f6f", CORAL = "#E5574F", CREAM = "#FBF3E2", TEAL = "#0E9F9A";
+const INK = "#1D222E", MINT = "#55efc4", CORAL = "#E5574F", CREAM = "#FBF3E2", TEAL = "#0E9F9A";
 
 function useAutoCycle(keys, ms) {
   const [k, setK] = useState(keys[0]);
@@ -84,7 +84,8 @@ const BAL = [
 function RawPicture() {
   const [hz, setHz] = useState("ipd");
   const [hov, setHov] = useState(1);
-  const W = 640, rowH = 34, T = 26, L = 200, Rr = 30, H = T + BAL.length * rowH + 20;
+  const c = useCompact();
+  const W = c ? 360 : 600, rowH = c ? 50 : 38, T = 30, L = c ? 18 : 196, Rr = c ? 18 : 26, H = T + BAL.length * rowH + 26;
   const sx = v => L + v / 100 * (W - L - Rr);
   const zero = hz === "opd" ? 16.1 : 59.2;
   const b = BAL[hov];
@@ -95,17 +96,17 @@ function RawPicture() {
       <div className="cs-grid2">
         <Reveal>
           <div className="cs-card">
-            <div className="cs-scroll" style={{ "--minw": "520px" }}>
+            <div className="cs-scroll" style={{ "--minw": "100%" }}>
               <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label="Dumbbell chart of men's and women's shares on eight characteristics">
-                {[0, 25, 50, 75, 100].map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={T - 10} y2={H - 18} stroke="rgba(29,34,46,.07)" /><text x={sx(v)} y={H - 4} textAnchor="middle" fontSize="10" fill="rgba(29,34,46,.5)">{v}%</text></g>)}
-                <circle cx={L} cy={8} r="5" fill={INK} /><text x={L + 9} y={12} fontSize="10" fontWeight="800" fill={INK}>MEN</text>
-                <circle cx={L + 60} cy={8} r="5" fill={MINT} stroke={INK} /><text x={L + 69} y={12} fontSize="10" fontWeight="800" fill={INK}>WOMEN</text>
+                {[0, 25, 50, 75, 100].map(v => <g key={v}><line x1={sx(v)} x2={sx(v)} y1={T - 8} y2={H - 22} stroke="rgba(29,34,46,.07)" /><text x={sx(v)} y={H - 5} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.76)">{v}%</text></g>)}
+                <circle cx={L} cy={9} r="6" fill={INK} /><text x={L + 12} y={14} fontSize="14" fontWeight="600" fill={INK}>Men</text>
+                <circle cx={L + 64} cy={9} r="6" fill={MINT} stroke={INK} /><text x={L + 76} y={14} fontSize="14" fontWeight="600" fill={INK}>Women</text>
                 {BAL.map(([l, m, f, s], i) => {
-                  const y = T + 12 + i * rowH, ns = s === "ns", on = i === hov;
+                  const y0 = T + i * rowH, y = c ? y0 + 34 : y0 + rowH / 2, ns = s === "ns", on = i === hov;
                   return (
                     <g key={l} onMouseEnter={() => setHov(i)} onClick={() => setHov(i)} style={{ cursor: "pointer" }}>
-                      <rect x={0} y={y - 14} width={W} height={rowH - 4} rx="6" fill={on ? "#DDFBF2" : "transparent"} />
-                      <text className="sans" x={8} y={y + 4} fontSize="13" fontWeight={on ? 900 : 600} fill={ns ? "rgba(29,34,46,.45)" : INK}>{l}</text>
+                      <rect x={0} y={y0 + 2} width={W} height={rowH - 4} rx="6" fill={on ? "#DDFBF2" : "transparent"} />
+                      <text x={8} y={c ? y0 + 19 : y + 5} fontSize="14" fontWeight={on ? 700 : 500} fill={ns ? "rgba(29,34,46,.76)" : INK}>{l}</text>
                       <line x1={sx(Math.min(m, f))} x2={sx(Math.max(m, f))} y1={y} y2={y} stroke={ns ? "#c9c4bb" : INK} strokeWidth="3" />
                       <motion.circle initial={{ cx: sx(50) }} whileInView={{ cx: sx(m) }} viewport={{ once: true }} transition={{ duration: .8, delay: i * .05 }} cy={y} r="7" fill={ns ? "#c9c4bb" : INK} />
                       <motion.circle initial={{ cx: sx(50) }} whileInView={{ cx: sx(f) }} viewport={{ once: true }} transition={{ duration: .8, delay: i * .05 }} cy={y} r="7" fill={ns ? "#e8f7f2" : MINT} stroke={INK} strokeWidth="1.5" />
@@ -126,7 +127,7 @@ function RawPicture() {
               <span className="pos">spent something</span>
             </div>
             <div className="cs-big num" style={{ marginTop: 8 }}>{zero}%</div>
-            <div style={{ font: "600 14px/1.5 var(--sans)", color: "var(--ink2)" }}>of people report zero {hz === "opd" ? "outpatient" : "inpatient"} spending. One ordinary regression would mix “did they get care?” with “how much was spent?”.</div>
+            <div style={{ font: "400 16px/1.55 var(--sans)", color: "var(--ink2)" }}>of people report zero {hz === "opd" ? "outpatient" : "inpatient"} spending. One ordinary regression would mix “did they get care?” with “how much was spent?”.</div>
             <div className="cs-kv">
               <span>Part 1 · probit</span><b>did they get any care?</b>
               <span>Part 2 · log-OLS (HC3)</span><b>how much, if they did?</b>
@@ -200,7 +201,7 @@ function Receipts() {
         <div className="gg-receipts">
           {Object.entries(REC).map(([k, [t, m, w, g, p, q, n]]) => (
             <div key={k} className={`gg-rec ${f === k ? "on" : ""}`} onClick={() => setF(k)}>
-              <div className="top"><b>{t.toUpperCase()}</b><span>outpatient visit · mean out-of-pocket</span></div>
+              <div className="top"><b>{t}</b><span>outpatient visit · mean out-of-pocket</span></div>
               {[["Men", m], ["Women", w]].map(([who, v]) => (
                 <div key={who} className="line"><span>{who}</span><span className="dots" /><b className="num">₹{v.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</b></div>
               ))}
@@ -211,7 +212,7 @@ function Receipts() {
           ))}
         </div>
       </Reveal>
-      <div className="cs-note" style={{ textAlign: "center" }}>OLS on log outpatient spending within each facility type, with income, insurance, caste and state controls. Still significant when restricted to ages 25–55.</div>
+      <div className="cs-note" style={{ textAlign: "center", maxWidth: "none" }}>OLS on log outpatient spending within each facility type, with income, insurance, caste and state controls. Still significant when restricted to ages 25–55.</div>
     </section>
   );
 }
@@ -264,7 +265,7 @@ function Atlas() {
               <div className="cs-state-sub">{r.nm.toLocaleString("en-US")} men · {r.nf.toLocaleString("en-US")} women sampled{r.nf < 200 ? " · small sample" : ""}</div>
               <div style={{ marginTop: 12 }}>
                 {[["Men insured", r.im, INK], ["Women insured", r.if, MINT]].map(([l, v, c]) => (
-                  <div key={l} className="ll-meter" style={{ gridTemplateColumns: "110px 1fr 56px" }}>
+                  <div key={l} className="ll-meter" style={{ gridTemplateColumns: "118px 1fr 58px" }}>
                     <span>{l}</span>
                     <div><motion.i initial={false} animate={{ width: `${v}%` }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ background: c }} /></div>
                     <b className="num">{v.toFixed(1)}%</b>
@@ -325,11 +326,11 @@ function RuledOut() {
       <div className="cs-mech">
         <Reveal>
           <div className="cs-card" style={{ height: "100%" }}>
-            <div className="cs-test-h" style={{ gridTemplateColumns: "1fr 1fr 96px" }}><span>Explanation</span><span>Finding</span><span>Verdict</span></div>
+            <div className="cs-test-h" style={{ gridTemplateColumns: "1fr 1fr 116px" }}><span>Explanation</span><span>Finding</span><span>Verdict</span></div>
             {SUSPECTS.map(([a, b, v]) => (
-              <div key={a} className="cs-test" style={{ gridTemplateColumns: "1fr 1fr 96px" }}>
-                <span style={{ fontWeight: 800 }}>{a}</span><span style={{ font: "600 12px/1.4 var(--sans)", color: "var(--ink2)" }}>{b}</span>
-                <span className={`obs ${v === "a channel that works" ? "" : "x"}`} style={v === "a channel that works" ? { background: "#DDFBF2", color: MINT_D, font: "800 11px var(--mono)", textAlign: "center", padding: "4px 0", borderRadius: 6 } : undefined}>{v}</span>
+              <div key={a} className="cs-test" style={{ gridTemplateColumns: "1fr 1fr 116px" }}>
+                <span style={{ fontWeight: 600 }}>{a}</span><span style={{ font: "400 15px/1.45 var(--sans)", color: "var(--ink2)" }}>{b}</span>
+                <span className={`obs ${v === "a channel that works" ? "" : "x"}`} style={v === "a channel that works" ? { background: "#DDFBF2", color: "#0a5c47" } : undefined}>{v}</span>
               </div>
             ))}
           </div>
@@ -338,14 +339,14 @@ function RuledOut() {
           <div className="cs-card" style={{ height: "100%" }}>
             <div className="cs-eyebrow">Multilevel models · share of outpatient spending variance between districts</div>
             {ICC.map(([l, v], i) => (
-              <div key={l} className="ll-meter" style={{ gridTemplateColumns: "170px 1fr 56px", marginTop: 14 }}>
+              <div key={l} className="ll-meter" style={{ gridTemplateColumns: "190px 1fr 58px", marginTop: 16 }}>
                 <span>{l}</span>
                 <div><motion.i initial={{ width: 0 }} whileInView={{ width: `${v / 30 * 100}%` }} viewport={{ once: true }} transition={{ duration: .8, delay: i * .15 }} style={{ background: i === 0 ? INK : MINT }} /></div>
                 <b className="num">{v}%</b>
               </div>
             ))}
             <div className="cs-big num" style={{ marginTop: 14 }}>≈ 24%</div>
-            <div style={{ font: "600 14px/1.5 var(--sans)", color: "var(--ink2)" }}>Adding who lives there, or what the district looks like on paper, barely moves it. Something local and unmeasured (provider norms, health workers, local politics) drives spending, so fixes need to be district by district.</div>
+            <div style={{ font: "400 16px/1.55 var(--sans)", color: "var(--ink2)" }}>Adding who lives there, or what the district looks like on paper, barely moves it. Something local and unmeasured (provider norms, health workers, local politics) drives spending, so fixes need to be district by district.</div>
           </div>
         </Reveal>
       </div>
@@ -397,7 +398,7 @@ function Robust() {
 function Role() {
   return (
     <section className="cs-sec" id="role">
-      <Head n="07" eyebrow="My part" title="Raw microdata to a 15-page research report" />
+      <Head n="07" eyebrow="My part" title={<>Raw microdata to a <span style={{ whiteSpace: "nowrap" }}>15-page</span> research report</>} />
       <Reveal>
         <div className="gl-role">
           <div className="cs-ins"><b className="num">6</b><span>analysis phases in Python notebooks, from cleaning to extensions</span></div>

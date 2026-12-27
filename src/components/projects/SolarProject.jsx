@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { clamp } from "./util";
+import { clamp, useCompact } from "./util";
 import { Reveal, CountUp, Head, Seg, TopBar, Foot } from "./ui";
 import DATA from "../../data/solar_data.json";
 import "../../styles/sentiment.css";
@@ -32,7 +32,8 @@ const mae = k => { const { a, p } = DATA.trace[k]; return a.reduce((s, v, i) => 
 
 function SkyChart({ k, big = false, hov, setHov }) {
   const { a, p } = DATA.trace[k];
-  const W = big ? 760 : 420, H = big ? 320 : 170, L = big ? 52 : 30, R = 12, T = 12, B = big ? 34 : 20;
+  const c = useCompact();
+  const W = c ? 370 : big ? 760 : 420, H = big ? 320 : 180, L = big && !c ? 48 : 40, R = 12, T = 12, B = big ? 34 : 14;
   const sx = i => L + i / 32 * (W - L - R), sy = v => T + (1080 - v) / 1080 * (H - T - B);
   const path = arr => arr.map((v, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join("");
   const gap = a.map((v, i) => `${i ? "L" : "M"}${sx(i)},${sy(v)}`).join("") + p.map((v, i) => [i, v]).reverse().map(([i, v]) => `L${sx(i)},${sy(v)}`).join("") + "Z";
@@ -44,8 +45,8 @@ function SkyChart({ k, big = false, hov, setHov }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="cs-svg" role="img" aria-label={`Measured vs LSTM-predicted irradiance over three days, ${k}`} onMouseMove={onMove} style={setHov ? { cursor: "crosshair" } : undefined}>
       {[0, 1, 2].map(d => <rect key={d} x={sx(d * 11)} y={T} width={sx(10) - sx(0)} height={H - T - B} rx="6" fill={d % 2 ? "rgba(253,203,110,.08)" : "rgba(253,203,110,.16)"} />)}
-      {(big ? [0, 250, 500, 750, 1000] : [0, 500, 1000]).map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="rgba(29,34,46,.07)" /><text x={L - 6} y={sy(v) + 3.5} textAnchor="end" fontSize={big ? 11 : 9} fill="rgba(29,34,46,.5)">{v}</text></g>)}
-      {big && [0, 1, 2].map(d => <text key={d} x={sx(d * 11 + 5)} y={H - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="rgba(29,34,46,.55)">DAY {d + 1} · DAYLIGHT HOURS</text>)}
+      {(big ? [0, 250, 500, 750, 1000] : [0, 500, 1000]).map(v => <g key={v}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="rgba(29,34,46,.07)" /><text x={L - 6} y={sy(v) + 4.5} textAnchor="end" fontSize={13} fill="rgba(29,34,46,.76)">{v}</text></g>)}
+      {big && [0, 1, 2].map(d => <text key={d} x={sx(d * 11 + 5)} y={H - 10} textAnchor="middle" fontSize="13" fontWeight="500" fill="rgba(29,34,46,.84)">Day {d + 1}{c ? "" : ", daylight hours"}</text>)}
       <motion.path key={k + "g"} d={gap} fill="rgba(229,87,79,.12)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6 }} />
       <motion.path key={k + "a"} d={path(a)} fill="none" stroke={NAVY} strokeWidth={big ? 3.4 : 2.6} strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1 }} />
       <motion.path key={k + "p"} d={path(p)} fill="none" stroke={ORANGE} strokeWidth={big ? 3 : 2.2} strokeDasharray="6 4" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, delay: .15 }} />
@@ -54,7 +55,7 @@ function SkyChart({ k, big = false, hov, setHov }) {
         <circle cx={sx(hov)} cy={sy(a[hov])} r="6.5" fill={NAVY} stroke={INK} strokeWidth="1.5" />
         <circle cx={sx(hov)} cy={sy(p[hov])} r="6.5" fill={ORANGE} stroke={INK} strokeWidth="1.5" />
       </g>}
-      <text x={W - R} y={T + 12} textAnchor="end" fontSize={big ? 11 : 9} fill="rgba(29,34,46,.5)">W/m²</text>
+      <text x={W - R} y={T + 14} textAnchor="end" fontSize={13} fill="rgba(29,34,46,.76)">W/m²</text>
     </svg>
   );
 }
@@ -79,7 +80,7 @@ function Hero({ k, setK }) {
             <AnimatePresence mode="wait">
               <motion.span key={k} className="cs-big num" style={{ color: k === "clear" ? CYAN_D : ORANGE }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>{Math.round(mae(k))}</motion.span>
             </AnimatePresence>
-            <span style={{ font: "800 12px var(--mono)" }}>W/m² average error, these 3 days</span>
+            <span style={{ font: "500 16px var(--sans)" }}>W/m² average error, these 3 days</span>
           </div>
           <SkyChart k={k} />
           <div className="sl-legend"><span><i style={{ background: NAVY }} />Measured</span><span><i className="dash" />LSTM forecast</span><span><i style={{ background: "rgba(229,87,79,.25)" }} />Gap</span></div>
@@ -161,7 +162,7 @@ function Matching() {
             </div>
             <div className="cs-ticks"><span>0.30</span><span>0.65</span><span>1.00</span></div>
             <input className="cs-range" type="range" min={0.3} max={0.95} step={0.01} value={t} onChange={e => setT(+e.target.value)} aria-label="Match score cut-off" />
-            <div className="cs-note" style={{ marginTop: 0 }}>Closest matches to the cut-off</div>
+            <div className="cs-eyebrow" style={{ margin: "18px 0 6px" }}>Closest matches to the cut-off</div>
             {show.map(([s, a, b, ok]) => (
               <div key={a} className={`sl-match ${s >= t ? "" : "off"}`}>
                 <b className="num">{s.toFixed(2)}</b><span>{a.split(" - ")[0]}</span><em>→</em><span>{b.split(" - ")[0]}</span><i className={ok ? "ok" : "bad"}>{ok ? "same city" : "wrong city"}</i>
@@ -172,13 +173,13 @@ function Matching() {
         <Reveal delay={0.06}>
           <div className="cs-card cs-readout">
             <div className="cs-eyebrow">At a cut-off of {t.toFixed(2)}</div>
-            <div className="cs-kv" style={{ fontSize: 14 }}>
+            <div className="cs-kv">
               <span>Fuzzy matches accepted</span><b>{acc.length} of 80</b>
               <span>…placed in the wrong city</span><b style={{ color: wrong ? CORAL : CYAN_D }}>{wrong}</b>
               <span>Correct ones thrown away</span><b>{lost}</b>
             </div>
             <div className="cs-big num" style={{ color: wrong ? CORAL : CYAN_D, marginTop: 10 }}>{acc.length ? Math.round(wrong / acc.length * 100) : 0}%</div>
-            <div style={{ font: "600 14px/1.5 var(--sans)", color: "var(--ink2)" }}>of accepted fuzzy matches point to another city. No cut-off is clean, so low scores need a manual check rather than a looser threshold.</div>
+            <div style={{ font: "400 16px/1.55 var(--sans)", color: "var(--ink2)" }}>of accepted fuzzy matches point to another city. No cut-off is clean, so low scores need a manual check rather than a looser threshold.</div>
           </div>
         </Reveal>
       </div>
@@ -205,7 +206,7 @@ function SunWidget() {
   const [lat, setLat] = useState(28.6);
   const doy = m * 30.4 + 15;
   const alt = sunAlt(lat, doy, h), ghi = haurwitz(alt);
-  const W = 420, H = 200, L = 20, R = 20;
+  const W = useCompact() ? 360 : 420, H = 204, L = 20, R = 20;
   const sx = hr => L + (hr - 5) / 14 * (W - L - R), sy = v => 175 - v / 1100 * 150;
   const curve = Array.from({ length: 57 }, (_, i) => 5 + i * 0.25).map(hr => `${sx(hr).toFixed(1)},${sy(haurwitz(sunAlt(lat, doy, hr))).toFixed(1)}`).join(" ");
   return (
@@ -215,7 +216,7 @@ function SunWidget() {
         <polyline points={curve} fill="rgba(253,203,110,.25)" stroke="#e0a526" strokeWidth="2.5" />
         <line x1={L} x2={W - R} y1={175} y2={175} stroke="rgba(29,34,46,.3)" />
         <motion.circle initial={false} animate={{ cx: sx(h), cy: sy(ghi) }} transition={{ type: "spring", stiffness: 120, damping: 16 }} r="11" fill={SUN} stroke={INK} strokeWidth="2" />
-        {[6, 9, 12, 15, 18].map(hr => <text key={hr} x={sx(hr)} y={192} textAnchor="middle" fontSize="10" fill="rgba(29,34,46,.5)">{hr}:00</text>)}
+        {[6, 9, 12, 15, 18].map(hr => <text key={hr} x={sx(hr)} y={196} textAnchor="middle" fontSize="13" fill="rgba(29,34,46,.76)">{hr}:00</text>)}
       </svg>
       <div className="sl-sliders">
         <label>Hour <b className="num">{String(Math.floor(h)).padStart(2, "0")}:{h % 1 ? "30" : "00"}</b><input type="range" min={6} max={18} step={0.5} value={h} onChange={e => setH(+e.target.value)} /></label>
@@ -313,8 +314,7 @@ function CaseStudies() {
         right={<Seg value={k} onChange={setK} options={SKIES} />} />
       <Reveal>
         <div className="cs-card">
-          <div className="cs-scroll" style={{ "--minw": "600px" }}><SkyChart k={k} big hov={hov} setHov={setHov} /></div>
-          <div className="cs-scroll-hint">swipe chart →</div>
+          <div className="cs-scroll" style={{ "--minw": "100%" }}><SkyChart k={k} big hov={hov} setHov={setHov} /></div>
           <div className="rv-read">
             <span className="d">Day {Math.floor(hov / 11) + 1} · hour {hov % 11 + 1} of daylight</span>
             <span><i style={{ background: NAVY }} />Measured <b className="num">{a[hov]} W/m²</b></span>
@@ -354,7 +354,7 @@ function Drivers() {
           </div>
           <div className="cs-dept">
             {SHAP.map(([n, v, g]) => (
-              <button key={n} style={{ gridTemplateColumns: "190px 1fr 50px", cursor: "default", opacity: f && f !== g ? .3 : 1, transition: "opacity .25s" }}>
+              <button key={n} style={{ gridTemplateColumns: "210px 1fr 50px", cursor: "default", opacity: f && f !== g ? .3 : 1, transition: "opacity .25s" }}>
                 <span>{n}</span>
                 <span className="trk"><motion.span className="fill" style={{ background: SHAP_COL[g] }} initial={{ width: 0 }} whileInView={{ width: `${v / 0.52 * 100}%` }} viewport={{ once: true }} transition={{ duration: .8 }} /></span>
                 <span className="v">{v.toFixed(2)}</span>
